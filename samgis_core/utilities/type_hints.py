@@ -1,6 +1,6 @@
 """custom type hints"""
 from enum import Enum
-from typing import TypedDict, NewType
+from typing import Any, TypedDict, NewType
 
 from PIL.Image import Image
 from numpy import ndarray
@@ -15,7 +15,7 @@ class DictStrInt(dict[str, int]): pass
 class DictStr(dict[str]): pass
 
 
-class DictStrAny(dict[str, any]): pass
+class DictStrAny(dict[str, Any]): pass
 
 
 class ListDict(list[dict]): pass
@@ -45,7 +45,7 @@ class LlistFloat(ListFloat): pass
 class TupleFloat(tuple[float]): pass
 
 
-class TupleFloatAny(tuple[float, any]): pass
+class TupleFloatAny(tuple[float, Any]): pass
 
 
 PIL_Image = Image
