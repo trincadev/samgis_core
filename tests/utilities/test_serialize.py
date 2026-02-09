@@ -1,4 +1,6 @@
+import logging
 import unittest
+from collections import OrderedDict
 
 import numpy as np
 
@@ -94,3 +96,27 @@ class TestSerialize(unittest.TestCase):
                  'geometry': {'type': 'Point', 'coordinates': [139.021, 35.233]}}
             ]
         })
+
+    def test_serialize_list_subclass(self):
+        class ListStr(list):
+            pass
+
+        ls = ListStr([1, "two", 3.0])
+        result = serialize({"data": ls})
+        self.assertDictEqual(result, {"data": [1, "two", 3.0]})
+
+    def test_serialize_ordered_dict(self):
+        od = OrderedDict([("b", 2), ("a", 1)])
+        result = serialize(od)
+        self.assertDictEqual(result, {"b": 2, "a": 1})
+
+    def test_serialize_dict_subclass_with_custom_attrs_warns(self):
+        class CustomDict(dict):
+            pass
+
+        cd = CustomDict(a=1, b=2)
+        cd.extra = "hidden"
+        with self.assertLogs("samgis_core", level=logging.WARNING) as cm:
+            result = serialize(cd)
+        self.assertDictEqual(result, {"a": 1, "b": 2})
+        self.assertTrue(any("will not be serialized" in msg for msg in cm.output))

@@ -32,13 +32,41 @@ class TestCreateFoldersIfNotExists(unittest.TestCase):
         shutil.rmtree(tmp_subfolder)
 
     def test_create_folder_if_not_exists_error1(self):
-        with self.assertRaises(FileExistsError):
-            try:
-                create_folders_if_not_exists.create_folder_if_not_exists("/dev/null")
-            except FileExistsError as fe_error:
-                msg = str(fe_error)
-                self.assertEqual(msg, "[Errno 17] File exists: '/dev/null'")
-                raise FileExistsError
+        with self.assertRaises(OSError):
+            create_folders_if_not_exists.create_folder_if_not_exists("/dev/null")
+
+    def test_file_at_path_no_force(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            file_path = Path(tmp_dir) / "blockerfile"
+            file_path.touch()
+            with self.assertRaises(OSError) as ctx:
+                create_folders_if_not_exists.create_folder_if_not_exists(file_path)
+            self.assertIn("file exists at folder path", str(ctx.exception))
+
+    def test_file_at_path_force_cleanup(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            file_path = Path(tmp_dir) / "blockerfile"
+            file_path.touch()
+            create_folders_if_not_exists.create_folder_if_not_exists(file_path, force_cleanup=True)
+            self.assertTrue(file_path.is_dir())
+
+    def test_nonempty_dir_no_force(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            target = Path(tmp_dir) / "mydir"
+            target.mkdir()
+            (target / "somefile.txt").touch()
+            with self.assertRaises(OSError) as ctx:
+                create_folders_if_not_exists.create_folder_if_not_exists(target)
+            self.assertIn("non-empty directory", str(ctx.exception))
+
+    def test_nonempty_dir_force_cleanup(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            target = Path(tmp_dir) / "mydir"
+            target.mkdir()
+            (target / "somefile.txt").touch()
+            create_folders_if_not_exists.create_folder_if_not_exists(target, force_cleanup=True)
+            self.assertTrue(target.is_dir())
+            self.assertEqual(list(target.iterdir()), [])
 
     def test_folders_creation_map_as_argument(self):
         create_folders_if_not_exists.folders_creation(folders_map)
