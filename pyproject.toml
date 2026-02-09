@@ -1,6 +1,6 @@
 [project]
 name = "samgis_core"
-version = "3.5.3"
+version = "3.5.4"
 description = "SamGIS CORE"
 authors = [{name = "alessandro trinca tornidor", email = "alessandro@trinca.tornidor.com"}]
 license = {text = "MIT license"}
