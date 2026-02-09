@@ -1,10 +1,10 @@
 """Serialize objects"""
-from typing import Mapping
+from typing import Any, Mapping
 
 from samgis_core import app_logger
 
 
-def serialize(obj: any, include_none: bool = False):
+def serialize(obj: Any, include_none: bool = False):
     """
     Return the input object into a serializable one
 
@@ -18,7 +18,7 @@ def serialize(obj: any, include_none: bool = False):
     return _serialize(obj, include_none)
 
 
-def _serialize(obj: any, include_none: bool):
+def _serialize(obj: Any, include_none: bool):
     from numpy import ndarray as np_ndarray, floating as np_floating, integer as np_integer
 
     primitive = (int, float, str, bool)
@@ -34,11 +34,11 @@ def _serialize(obj: any, include_none: bool):
             return obj.tolist()
         elif isinstance(obj, primitive):
             return obj
-        elif type(obj) is list:
+        elif isinstance(obj, list):
             return _serialize_list(obj, include_none)
-        elif type(obj) is tuple:
+        elif isinstance(obj, tuple):
             return list(obj)
-        elif type(obj) is bytes:
+        elif isinstance(obj, bytes):
             return _serialize_bytes(obj)
         elif isinstance(obj, Exception):
             return _serialize_exception(obj)
@@ -51,16 +51,21 @@ def _serialize(obj: any, include_none: bool):
         return f"object_name:{str(obj)}__object_type_str:{str(type(obj))}."
 
 
-def _serialize_object(obj: Mapping[any, object], include_none: bool) -> dict[any]:
+def _serialize_object(obj: Mapping[Any, object], include_none: bool) -> dict[str, Any]:
     from bson import ObjectId
 
     res = {}
-    if type(obj) is not dict:
+    if not isinstance(obj, dict):
         keys = [i for i in obj.__dict__.keys() if (getattr(obj, i) is not None) or include_none]
     else:
+        if type(obj) is not dict and obj.__dict__:
+            app_logger.warning(
+                f"dict subclass {type(obj).__name__} has custom attributes "
+                f"{list(obj.__dict__.keys())} that will not be serialized"
+            )
         keys = [i for i in obj.keys() if (obj[i] is not None) or include_none]
     for key in keys:
-        if type(obj) is not dict:
+        if not isinstance(obj, dict):
             res[key] = _serialize(getattr(obj, key), include_none)
         elif isinstance(obj[key], ObjectId):
             continue
