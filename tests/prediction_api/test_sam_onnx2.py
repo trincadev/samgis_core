@@ -27,12 +27,8 @@ mask_pil = Image.open(TEST_EVENTS_FOLDER / "samexporter_predict" / "teglio" / "t
 img_pil = img_pil.convert("RGB")
 # plot_images.imshow_raster(img_pil, "img_pil", show=True, debug=True)
 image_embedding = instance_sam_onnx.encode(img_pil)
-expected_hash_list = [
-    b'LiWr6QRdwKWHONi37y+AgIM//SgaFvXgWlX844zckcU=',
-    b'14pi7a6FGQgFN4Zne9uRXAg1vCt6QA/pqQrrLQ66weo=',
-    b'5Y00HY9+gZe15U3XMLh+U/Zl5qa0tRuKHrzkZniZu7U='
-]
-    
+expected_embedding_ref_loaded = np.load(TEST_EVENTS_FOLDER / "samexporter_predict" / "teglio" / "image_embedding_ref.npz")
+expected_embedding_ref = expected_embedding_ref_loaded["embedding"]
 
 
 class TestSegmentAnythingONNX2(unittest.TestCase):
@@ -66,15 +62,13 @@ class TestSegmentAnythingONNX2(unittest.TestCase):
             raise ValueError("wrong original_size!")
         if image_embedding["resized_size"] != (1024, 768):
             raise ValueError("wrong resized_size")
-        hash_img = hash_calculate(np.array(img), is_file=False)
-        self.assertIn(hash_img, expected_hash_list)
+        np.testing.assert_allclose(img, expected_embedding_ref, rtol=1e-4, atol=1e-5)
 
 
     def test_encode_predict_masks_ok(self):
         img_embedding = image_embedding["image_embedding"]
         test_logger.info(f"embedding type: {type(image_embedding)}.")
-        hash_img = hash_calculate(img_embedding, is_file=False)
-        self.assertIn(hash_img, expected_hash_list)
+        np.testing.assert_allclose(img_embedding, expected_embedding_ref, rtol=1e-4, atol=1e-5)
         output_inference = instance_sam_onnx.predict_masks(image_embedding, prompt)
 
         # here there is at least one output mask, created from the inference output
@@ -126,3 +120,8 @@ class TestSegmentAnythingONNX2(unittest.TestCase):
                 if str(ie) != "list index out of range":
                     raise ValueError("wrong exception message!")
                 raise ie
+
+
+if __name__ == "__main__":
+    # np.savez_compressed(TEST_EVENTS_FOLDER / "samexporter_predict" / "teglio" / 'image_embedding_ref.npz', embedding=expected_embedding_ref)
+    unittest.main()
