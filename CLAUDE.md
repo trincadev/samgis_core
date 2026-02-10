@@ -64,10 +64,20 @@ Test fixtures (`.npy`, `.npz`, images) are committed in `tests/events/`. They ar
 - `LOG_LEVEL` env var: logging level (default: `INFO`)
 - `LOG_JSON_FORMAT` env var: set `true` for JSON structured logs
 
+## CI/CD
+
+GitLab CI pipeline (`.gitlab-ci.yml`) with 3 stages:
+- **build**: `python3 -m build` — auto on tags, manual on branches
+- **test**: `pytest --cov` — auto on tags, manual on branches. Installs Node.js (needed by `frontend_builder` tests), poetry deps, and pulls LFS submodules (`sam-quantized/`)
+- **publish**: OIDC Trusted Publishing to PyPI (auto on tags) and TestPyPI (manual on default branch)
+
+CI env vars: `NODE_DIR=/usr` (set in test job), `NODE_MAJOR=24`.
+
 ## Conventions
 
 - Logging: use `app_logger` from `samgis_core` (structlog), not `print()` or bare `logging`
 - Type checks: use `isinstance(obj, X)`, never `type(obj) is X`
 - Exceptions: use bare `raise` in except blocks, not `raise ex`
-- NumPy fixtures: use `np.load()` without `allow_pickle=True`; prefer `assert_allclose` over hash comparison for float arrays (hashes are brittle across numpy/OS versions)
+- NumPy fixtures: use `np.load()` without `allow_pickle=True`; prefer `assert_allclose` over hash comparison for float arrays (hashes are brittle across numpy/OS versions). Use relaxed tolerances (`rtol=1e-2, atol=1e-2`) for ONNX inference outputs — results vary across CPUs/onnxruntime versions
+- CI-aware tests: when mocking env vars (e.g. `NODE_DIR`, `NODE_DIR_PARENT`), always clear conflicting vars too — CI may set env vars that override mock expectations
 - Tests: unittest.TestCase style; fixtures in `tests/events/`
