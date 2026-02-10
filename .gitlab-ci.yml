@@ -14,6 +14,7 @@ stages:
 
 variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  NODE_MAJOR: "24"
 
 # ---------------------------------------------------------------------------
 # Build (automatic on tags, manual on branches)
@@ -49,8 +50,16 @@ test:
     - if: $CI_COMMIT_TAG
     - when: manual
       allow_failure: true
+  variables:
+    NODE_DIR: /usr
   before_script:
-    - apt-get update -qq && apt-get install -y -qq python3 python3-pip python3-venv git git-lfs > /dev/null
+    # install Node.js LTS from nodesource (needed by frontend_builder tests)
+    - apt-get update -qq && apt-get install -y -qq ca-certificates curl gnupg > /dev/null
+    - curl -fsSL https://deb.nodesource.com/setup_${NODE_MAJOR}.x | bash -
+    - apt-get install -y -qq nodejs python3 python3-pip python3-venv git git-lfs > /dev/null
+    - corepack enable
+    - node --version && pnpm --version
+    # install python deps
     - python3 -m pip install --break-system-packages -U poetry
     - poetry install --with test --with onnxruntime --no-root
     - git lfs install --force
@@ -60,9 +69,12 @@ test:
   script:
     - poetry run python -m pytest --cov=samgis_core --cov-report=term-missing
   cache:
-    key: pip-cache
-    paths:
-      - .cache/pip
+    - key: pip-cache
+      paths:
+        - .cache/pip
+    - key: pnpm-cache
+      paths:
+        - tests/static/node_modules/
 
 # ---------------------------------------------------------------------------
 # Publish to TestPyPI (on default branch push, for validation)
