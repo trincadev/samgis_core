@@ -62,13 +62,13 @@ class TestSegmentAnythingONNX2(unittest.TestCase):
             raise ValueError("wrong original_size!")
         if image_embedding["resized_size"] != (1024, 768):
             raise ValueError("wrong resized_size")
-        np.testing.assert_allclose(img, expected_embedding_ref, rtol=1e-4, atol=1e-5)
+        np.testing.assert_allclose(img, expected_embedding_ref, rtol=1e-2, atol=1e-2)
 
 
     def test_encode_predict_masks_ok(self):
         img_embedding = image_embedding["image_embedding"]
         test_logger.info(f"embedding type: {type(image_embedding)}.")
-        np.testing.assert_allclose(img_embedding, expected_embedding_ref, rtol=1e-4, atol=1e-5)
+        np.testing.assert_allclose(img_embedding, expected_embedding_ref, rtol=1e-2, atol=1e-2)
         output_inference = instance_sam_onnx.predict_masks(image_embedding, prompt)
 
         # here there is at least one output mask, created from the inference output

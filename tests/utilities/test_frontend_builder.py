@@ -37,7 +37,7 @@ class TestGetNodeDirFolder(unittest.TestCase):
         if str(node_dir) != str(node_dir_mocked_bin):
             raise ValueError(f"wrong node folders: get_installed_node '{node_dir}' vs mocked '{node_dir_mocked_bin}' #")
 
-    @mock.patch.dict(os.environ, {"NODE_DIR_PARENT": str(node_dir_parent_mocked)})
+    @mock.patch.dict(os.environ, {"NODE_DIR_PARENT": str(node_dir_parent_mocked), "NODE_DIR": ""})
     def test_get_installed_node_dir_parent_ok(self):
         node_dir = frontend_builder.get_installed_node()
         app_logger.info(f"node_dir with NODE_DIR_PARENT:{node_dir}.")
