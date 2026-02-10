@@ -1,0 +1,113 @@
+# samgis_core CI/CD pipeline
+# Publishes to PyPI using OIDC Trusted Publishing (no long-lived tokens needed).
+# Prerequisites on PyPI: add a trusted publisher for this GitLab project at
+#   https://pypi.org/manage/project/samgis-core/settings/publishing/
+#   - Namespace: aletrn
+#   - Project: samgis_core
+#   - Workflow filepath: .gitlab-ci.yml
+#   - Environment: release
+
+stages:
+  - build
+  - test
+  - publish
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+# ---------------------------------------------------------------------------
+# Build (automatic on tags, manual on branches)
+# ---------------------------------------------------------------------------
+build:
+  stage: build
+  image: ubuntu:24.04
+  rules:
+    - if: $CI_COMMIT_TAG
+    - when: manual
+      allow_failure: true
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq python3 python3-pip python3-venv > /dev/null
+    - python3 -m pip install --break-system-packages -U build
+  script:
+    - python3 -m build
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 week
+  cache:
+    key: pip-cache
+    paths:
+      - .cache/pip
+
+# ---------------------------------------------------------------------------
+# Test (automatic on tags, manual on branches)
+# ---------------------------------------------------------------------------
+test:
+  stage: test
+  image: ubuntu:24.04
+  rules:
+    - if: $CI_COMMIT_TAG
+    - when: manual
+      allow_failure: true
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq python3 python3-pip python3-venv git git-lfs > /dev/null
+    - python3 -m pip install --break-system-packages -U poetry
+    - poetry install --with test --with onnxruntime --no-root
+    - git lfs install --force
+    - git submodule update --init --recursive
+    - git lfs pull --include="*"
+    - git -C sam-quantized lfs pull --include="*"
+  script:
+    - poetry run python -m pytest --cov=samgis_core --cov-report=term-missing
+  cache:
+    key: pip-cache
+    paths:
+      - .cache/pip
+
+# ---------------------------------------------------------------------------
+# Publish to TestPyPI (on default branch push, for validation)
+# ---------------------------------------------------------------------------
+publish-test:
+  stage: publish
+  image: ubuntu:24.04
+  dependencies:
+    - build
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: true
+  environment:
+    name: release-test
+    url: https://test.pypi.org/project/samgis-core/
+  id_tokens:
+    TESTPYPI_ID_TOKEN:
+      aud: testpypi
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq python3 python3-pip > /dev/null
+    - python3 -m pip install --break-system-packages -U twine
+  script:
+    - >-
+      TWINE_REPOSITORY_URL=https://test.pypi.org/legacy/
+      twine upload dist/*
+
+# ---------------------------------------------------------------------------
+# Publish to PyPI (on git tags only)
+# ---------------------------------------------------------------------------
+publish:
+  stage: publish
+  image: ubuntu:24.04
+  dependencies:
+    - build
+  rules:
+    - if: $CI_COMMIT_TAG
+  environment:
+    name: release
+    url: https://pypi.org/project/samgis-core/
+  id_tokens:
+    PYPI_ID_TOKEN:
+      aud: pypi
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq python3 python3-pip > /dev/null
+    - python3 -m pip install --break-system-packages -U twine
+  script:
+    - twine upload dist/*
