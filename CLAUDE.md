@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+See [AGENTS.md](./AGENTS.md) for agent-specific instructions.
+
 This file provides guidance to Claude Code when working with this repository.
 
 ## Project Overview
