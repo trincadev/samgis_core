@@ -1,6 +1,6 @@
 [project]
 name = "samgis_core"
-version = "3.5.6"
+version = "3.5.7b"
 description = "SamGIS CORE"
 authors = [{name = "alessandro trinca tornidor", email = "alessandro@trinca.tornidor.com"}]
 license = {text = "MIT license"}
@@ -8,7 +8,7 @@ readme = "README.md"
 requires-python = ">=3.12, <3.14"
 dependencies = [
     "bson (>=0.5.10,<0.6.0)",
-    "numpy (>=2.2.4,<3.0.0)",
+    "numpy (>=1.26,<3)",
     "pillow (>=12.1.1,<13.0.0)",
     "python-dotenv (>=1.0.1,<2.0.0)",
     "structlog (>=25.2.0,<26.0.0)"
@@ -33,6 +33,9 @@ mpld3 = "^0.5.10"
 pytest = "^9.0.2"
 pytest-cov = "^7.0.0"
 rasterio = "^1.5.0"
+
+[tool.pytest.ini_options]
+addopts = " --cov=samgis_core --cov-report term-missing --cov-report html"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]

@@ -1246,4 +1246,4 @@ dev = ["hypothesis (>=6.70.0)", "pytest (>=7.1.0)"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12, <3.14"
-content-hash = "d557c28a1f5f2458f5fb2367caddcd9efe106c5e0e22796440439424a9c65724"
+content-hash = "3ec15358f2d7fe9545b2359aa7ab786c46cf277a297e9b4d2bb472bd2e9e50f8"
