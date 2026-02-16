@@ -85,8 +85,7 @@ publish-test:
   dependencies:
     - build
   rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-      when: manual
+    - when: manual
       allow_failure: true
   environment:
     name: release-test
