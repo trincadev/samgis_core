@@ -76,8 +76,8 @@ def folders_creation(folders_map: dict | str = None, ignore_errors: bool = True,
         msg = "double check your variables, e.g. for misspelling like 'FOLDER_MAP'"
         msg += "instead than 'FOLDERS_MAP', or invalid json values."
         logging.error(msg)
-        for k_env, v_env in dict(os.environ).items():
-            logging.info(f"{k_env}, v_env:{v_env}.")
+        folder_keys = [k for k in os.environ if "FOLDER" in k.upper()]
+        logging.info(f"folder-related env vars: {folder_keys}.")
         if not ignore_errors:
             raise TypeError(jde)
 
