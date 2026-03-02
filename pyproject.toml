@@ -1,9 +1,10 @@
 [project]
 name = "samgis_core"
-version = "3.5.7c"
+version = "4.0.0"
 description = "SamGIS CORE"
 authors = [{name = "alessandro trinca tornidor", email = "alessandro@trinca.tornidor.com"}]
-license = {text = "MIT license"}
+license = "LicenseRef-PolyForm-Noncommercial-1.0.0"
+license-files = ["LICENSE", "LICENSE-COMMERCIAL"]
 readme = "README.md"
 requires-python = ">=3.12, <3.14"
 dependencies = [
