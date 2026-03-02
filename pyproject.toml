@@ -1,18 +1,19 @@
 [project]
 name = "samgis_core"
-version = "4.0.0"
+version = "4.0.0a1"
 description = "SamGIS CORE"
 authors = [{name = "alessandro trinca tornidor", email = "alessandro@trinca.tornidor.com"}]
 license = "LicenseRef-PolyForm-Noncommercial-1.0.0"
 license-files = ["LICENSE", "LICENSE-COMMERCIAL"]
 readme = "README.md"
-requires-python = ">=3.12, <3.14"
+requires-python = ">=3.12, <3.15"
 dependencies = [
     "bson (>=0.5.10,<0.6.0)",
     "numpy (>=1.26,<3)",
     "pillow (>=12.1.1,<13.0.0)",
     "python-dotenv (>=1.0.1,<2.0.0)",
-    "structlog (>=25.2.0,<26.0.0)"
+    "structlog (>=25.2.0,<26.0.0)",
+    "sam2-onnx @ file:///Users/trincuz/workspace/sam2/sam2_onnx"
 ]
 
 [project.urls]
