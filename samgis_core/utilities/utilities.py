@@ -80,17 +80,16 @@ def hash_calculate(arr_or_path, is_file: bool, read_mode: str = "rb") -> str | b
     from numpy import ndarray as np_ndarray
 
     if is_file:
-        with open(arr_or_path, read_mode) as file_to_check:
-            # read contents of the file
+        from pathlib import Path
+
+        resolved = Path(arr_or_path).resolve()
+        allowed_root = Path(__file__).resolve().parent.parent
+        if not resolved.is_relative_to(allowed_root):
+            raise ValueError(
+                f"Path '{resolved}' is outside the allowed root '{allowed_root}'."
+            )
+        with open(resolved, read_mode) as file_to_check:
             arr_or_path = file_to_check.read()
-            # # pipe contents of the file through
-            # try:
-            #     return hashlib.sha256(data).hexdigest()
-            # except TypeError:
-            #     app_logger.warning(
-            #         f"TypeError, re-try encoding arg:{arr_or_path},type:{type(arr_or_path)}."
-            #     )
-            #     return hashlib.sha256(data.encode("utf-8")).hexdigest()
 
     if isinstance(arr_or_path, np_ndarray):
         hash_fn = sha256(arr_or_path.data)

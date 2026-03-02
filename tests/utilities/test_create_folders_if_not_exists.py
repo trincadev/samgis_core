@@ -1,7 +1,7 @@
 import json
 import logging
 import os
-import random
+import uuid
 import shutil
 import tempfile
 import unittest
@@ -12,7 +12,7 @@ from samgis_core.utilities import create_folders_if_not_exists
 
 
 tmp = tempfile.gettempdir()
-folders_map = {f"folder_{n}": str(Path(tmp) / f"{random.random()}") for n in range(3)}
+folders_map = {f"folder_{n}": str(Path(tmp) / uuid.uuid4().hex) for n in range(3)}
 env_dict = {
     "FOLDERS_MAP": json.dumps(folders_map),
     **folders_map
@@ -27,7 +27,7 @@ class TestCreateFoldersIfNotExists(unittest.TestCase):
                 raise FileNotFoundError(f"temp folder not found: {tmp_dir}!")
 
     def test_create_folder_if_not_exists(self):
-        tmp_subfolder = Path(tmp) / f"{random.random()}"
+        tmp_subfolder = Path(tmp) / uuid.uuid4().hex
         create_folders_if_not_exists.create_folder_if_not_exists(tmp_subfolder)
         shutil.rmtree(tmp_subfolder)
 

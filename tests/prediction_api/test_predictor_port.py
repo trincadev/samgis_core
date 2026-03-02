@@ -21,7 +21,7 @@ class TestPredictorPort(unittest.TestCase):
     def test_missing_predict_raises(self):
         class IncompletePredictor(PredictorPort):
             def set_image(self, image):
-                pass
+                """No-op — only set_image implemented to verify missing predict() raises."""
 
         with self.assertRaises(TypeError):
             IncompletePredictor()
@@ -29,7 +29,7 @@ class TestPredictorPort(unittest.TestCase):
     def test_concrete_subclass_works(self):
         class DummyPredictor(PredictorPort):
             def set_image(self, image):
-                pass
+                """No-op stub for ABC compliance."""
 
             def predict(self, prompt):
                 masks = np.zeros((3, 4, 4), dtype=np.uint8)

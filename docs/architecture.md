@@ -1,0 +1,88 @@
+# Architecture — samgis_core
+
+## Hexagonal overview
+
+Domain logic lives in ports (ABCs). Adapters implement the ports and own all
+external dependencies (ONNX runtime, sam2_onnx, rasterio, etc.). Source code
+never imports from adapters; adapters import from ports.
+
+```
+┌─────────────────────────────────────────────┐
+│  domain                                     │
+│  ├── prediction_api/ports.py  PredictorPort │
+│  ├── geo/ports.py             VectorizerPort│
+│  └── geo/types.py             value objects │
+│                                             │
+│  adapters (depend on domain, not vice-versa)│
+│  ├── prediction_api/sam2_adapter.py         │
+│  └── prediction_api/prompt_adapter.py       │
+└─────────────────────────────────────────────┘
+```
+
+## Package layout
+
+### samgis_core/ (root)
+| Module | Purpose |
+|--------|---------|
+| `__init__.py` | Logging setup, `MODEL_FOLDER`, `app_logger` |
+| `__version__.py` | Dynamic version from package metadata |
+
+### samgis_core/prediction_api/
+| Module | Purpose |
+|--------|---------|
+| `ports.py` | `PredictorPort` ABC — `set_image()` / `predict()` |
+| `sam2_adapter.py` | `Sam2OnnxPredictor` — implements port via `sam2_onnx` |
+| `prompt_adapter.py` | `prompt_to_sam2_inputs()` — ListDict → sam2_onnx arrays |
+| `sam_onnx2.py` | Legacy `SegmentAnythingONNX2` wrapper (encode/predict) |
+| `sam_onnx_inference.py` | Legacy `get_raster_inference()` helper |
+
+### samgis_core/geo/
+| Module | Purpose |
+|--------|---------|
+| `ports.py` | `VectorizerPort` ABC — mask + affine → GeoJSON |
+| `types.py` | `LatLng`, `ImagePixelCoordinates`, `AffineTransform` |
+| `coordinates.py` | LatLng ↔ pixel conversions, EPSG:4326 → EPSG:3857 |
+
+### samgis_core/utilities/
+| Module | Purpose |
+|--------|---------|
+| `type_hints.py` | Custom types: `ListDict`, `EmbeddingImage`, `StrEnum`, etc. |
+| `constants.py` | `DEFAULT_INPUT_SHAPE`, model filenames |
+| `serialize.py` | Recursive ndarray / bytes serialization |
+| `utilities.py` | Base64, hashing, array ops |
+| `session_logger.py` | Structlog JSON/console configuration |
+| `create_folders_if_not_exists.py` | Safe folder creation |
+| `frontend_builder.py` | Node.js/pnpm build automation |
+| `plot_images.py` | Matplotlib visualization helpers |
+
+## Prompt format
+
+`PredictorPort.predict()` accepts `ListDict` — a list of prompt dicts:
+
+```python
+# Foreground point (label=1) / background point (label=0)
+{"type": "point", "data": [x, y], "label": 1}
+
+# Bounding box — XYXY pixel coordinates; at most 1 per call
+{"type": "rectangle", "data": [x1, y1, x2, y2], "label": 0}
+```
+
+Returns:
+- `masks`: `(N, H, W)` uint8 ndarray, values `{0, 255}`
+- `ious`: `(N,)` float32 ndarray of IoU confidence scores
+
+## Dependency graph
+
+```
+sam2_onnx (external)
+    └── Sam2OnnxPredictor (sam2_adapter.py)
+            └── PredictorPort (ports.py)
+                    └── samgis_core consumers (samgis-be, samgis-web)
+
+prompt_to_sam2_inputs (prompt_adapter.py)
+    └── used by Sam2OnnxPredictor
+
+geo/coordinates.py
+    └── imports app_logger from samgis_core.__init__
+    └── uses geo/types.py value objects
+```

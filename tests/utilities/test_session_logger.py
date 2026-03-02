@@ -6,11 +6,6 @@ import pytest
 import structlog
 
 
-@pytest.fixture
-def test_client_factory():
-    pass
-
-
 def run_logs_msg(msg, logger, caplog):
     logger.debug(f"{msg}, debug.")
     logger.info(f"{msg}, info.")
@@ -18,7 +13,7 @@ def run_logs_msg(msg, logger, caplog):
     return [ast.literal_eval(message)["event"] for message in caplog.messages]
 
 
-def test_setup_logger(test_client_factory, caplog):
+def test_setup_logger(caplog):
     from samgis_core.utilities import session_logger
     
     try:
@@ -34,7 +29,7 @@ def test_setup_logger(test_client_factory, caplog):
         logging.warning("test_setup_logger message:")
         logging.warning(msg=message)
         if message != {
-                'event': 'msg_info, info.', 'func_name': 'run_logs_msg', 'level': 'info', 'lineno': 16,
+                'event': 'msg_info, info.', 'func_name': 'run_logs_msg', 'level': 'info', 'lineno': 11,
                 'logger': 'tests.utilities.test_session_logger', 'timestamp': timestamp_fake
             }:
             raise ValueError(f"wrong log message: {type(message)} => {message} #")
@@ -49,7 +44,7 @@ def test_setup_logger(test_client_factory, caplog):
             raise ValueError(f"wrong log events (DEBUG): {type(events_debug)} => {events_debug} #")
     except ValueError as ve:
         logging.error("This test will fail if executed with a custom logging level!")
-        raise ve
+        raise
 
 
 if __name__ == '__main__':
