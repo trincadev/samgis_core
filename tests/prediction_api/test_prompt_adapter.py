@@ -1,8 +1,22 @@
 import unittest
 
 import numpy as np
+from hypothesis import given
+from hypothesis import strategies as st
 
 from samgis_core.prediction_api.prompt_adapter import prompt_to_sam2_inputs
+
+_finite_float = st.floats(allow_nan=False, allow_infinity=False)
+_point_entry = st.fixed_dictionaries({
+    "type": st.just("point"),
+    "data": st.lists(_finite_float, min_size=2, max_size=2),
+    "label": st.sampled_from([0, 1]),
+})
+_rect_entry = st.fixed_dictionaries({
+    "type": st.just("rectangle"),
+    "data": st.lists(_finite_float, min_size=4, max_size=4),
+    "label": st.just(0),
+})
 
 
 class TestPromptToSam2Inputs(unittest.TestCase):
@@ -75,6 +89,37 @@ class TestPromptToSam2Inputs(unittest.TestCase):
         prompt = [{"type": "point", "data": [10.5, 20.7], "label": 1}]
         coords, labels, box = prompt_to_sam2_inputs(prompt)
         np.testing.assert_array_almost_equal(coords, [[10.5, 20.7]])
+
+
+    @given(points=st.lists(_point_entry, min_size=1, max_size=10))
+    def test_n_points_shapes_match(self, points):
+        coords, labels, box = prompt_to_sam2_inputs(points)
+        n = len(points)
+        self.assertEqual(coords.shape, (n, 2))
+        self.assertEqual(labels.shape, (n,))
+        self.assertEqual(coords.dtype, np.float32)
+        self.assertEqual(labels.dtype, np.int32)
+        self.assertIsNone(box)
+
+    @given(rect=_rect_entry)
+    def test_single_rect_produces_box(self, rect):
+        coords, labels, box = prompt_to_sam2_inputs([rect])
+        self.assertIsNone(coords)
+        self.assertIsNone(labels)
+        self.assertEqual(box.shape, (4,))
+        self.assertEqual(box.dtype, np.float32)
+
+    @given(
+        points=st.lists(_point_entry, min_size=1, max_size=5),
+        rect=_rect_entry,
+    )
+    def test_points_plus_one_rect_all_present(self, points, rect):
+        coords, labels, box = prompt_to_sam2_inputs(points + [rect])
+        self.assertIsNotNone(coords)
+        self.assertIsNotNone(labels)
+        self.assertIsNotNone(box)
+        self.assertEqual(coords.shape[0], len(points))
+        self.assertEqual(box.shape, (4,))
 
 
 if __name__ == "__main__":

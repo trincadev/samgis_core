@@ -3,6 +3,9 @@ import unittest
 from collections import OrderedDict
 
 import numpy as np
+from hypothesis import given
+from hypothesis import strategies as st
+from hypothesis.extra.numpy import array_shapes, arrays, floating_dtypes
 
 from samgis_core.utilities.serialize import serialize
 
@@ -120,3 +123,26 @@ class TestSerialize(unittest.TestCase):
             result = serialize(cd)
         self.assertDictEqual(result, {"a": 1, "b": 2})
         self.assertTrue(any("will not be serialized" in msg for msg in cm.output))
+
+    @given(
+        value=st.one_of(
+            st.integers(min_value=-10**9, max_value=10**9),
+            st.floats(allow_nan=False, allow_infinity=False),
+            st.text(max_size=50),
+            st.booleans(),
+        )
+    )
+    def test_serialize_primitives_idempotent(self, value):
+        self.assertEqual(serialize(value), value)
+
+    @given(
+        arr=arrays(
+            dtype=floating_dtypes(sizes=(32, 64)),
+            shape=array_shapes(min_dims=1, max_dims=3, min_side=1, max_side=5),
+            elements=st.floats(min_value=-1e6, max_value=1e6, allow_nan=False, allow_infinity=False),
+        )
+    )
+    def test_serialize_ndarray_produces_list(self, arr):
+        result = serialize(arr)
+        self.assertIsInstance(result, list)
+        np.testing.assert_allclose(np.array(result), arr, rtol=1e-5)

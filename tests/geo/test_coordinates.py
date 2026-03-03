@@ -2,6 +2,9 @@
 # TODO: add exception tests for _get_latlng2pixel_projection, _get_point_latlng_to_pixel_coordinates
 import json
 import pytest
+from hypothesis import assume, given
+from hypothesis import strategies as st
+
 from samgis_core.geo.coordinates import (
     _get_latlng2pixel_projection,
     _get_point_latlng_to_pixel_coordinates,
@@ -12,6 +15,9 @@ from samgis_core.geo.coordinates import (
 )
 from samgis_core.geo.types import LatLng, ImagePixelCoordinates
 from tests import TEST_EVENTS_FOLDER
+
+_mercator_lat = st.floats(min_value=-85, max_value=85, allow_nan=False)
+_mercator_lng = st.floats(min_value=-180, max_value=180, allow_nan=False)
 
 
 def test_get_latlng2pixel_projection_europe():
@@ -143,3 +149,34 @@ def test_deg2num_zoom_10():
     x, y = _deg2num(lat=0, lon=0, zoom=10)
     assert x == pytest.approx(512, abs=0.1)
     assert y == pytest.approx(512, abs=0.1)
+
+
+# --- Hypothesis property tests ---
+
+
+@given(lat=_mercator_lat, lng1=_mercator_lng, lng2=_mercator_lng)
+def test_mercator_projection_x_monotonic_in_lng(lat, lng1, lng2):
+    assume(lng1 < lng2)
+    x1 = _get_latlng2pixel_projection(LatLng(lat=lat, lng=lng1)).x
+    x2 = _get_latlng2pixel_projection(LatLng(lat=lat, lng=lng2)).x
+    assert x1 <= x2
+
+
+@given(
+    ne=st.builds(LatLng, lat=_mercator_lat, lng=_mercator_lng),
+    sw=st.builds(LatLng, lat=_mercator_lat, lng=_mercator_lng),
+    current=st.builds(LatLng, lat=_mercator_lat, lng=_mercator_lng),
+    zoom=st.integers(min_value=0, max_value=20),
+)
+def test_pixel_coords_always_nonneg(ne, sw, current, zoom):
+    result = get_latlng_to_pixel_coordinates(ne, sw, current, zoom, k="test")
+    assert result.x >= 0
+    assert result.y >= 0
+
+
+@given(lat=_mercator_lat, lon=_mercator_lng)
+def test_from4326_to3857_antisymmetry(lat, lon):
+    x, y = _from4326_to3857(lat, lon)
+    x_neg, y_neg = _from4326_to3857(-lat, -lon)
+    assert x_neg == pytest.approx(-x, abs=1e-6)
+    assert y_neg == pytest.approx(-y, abs=1e-6)

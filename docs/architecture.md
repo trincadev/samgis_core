@@ -86,3 +86,18 @@ geo/coordinates.py
     └── imports app_logger from samgis_core.__init__
     └── uses geo/types.py value objects
 ```
+
+## Testing strategy
+
+Example-based tests (unittest.TestCase style) cover specific inputs and edge cases.
+Hypothesis property-based tests verify structural invariants over randomized inputs:
+
+| Module | Properties tested |
+|--------|-------------------|
+| `prompt_adapter` | N-point shape/dtype match, single rect → box, mixed prompt completeness |
+| `coordinates` | Mercator x monotonic in longitude, pixel coords non-negative, EPSG:3857 anti-symmetry |
+| `utilities` | Base64 encode/decode roundtrip, normalize\_array output range [0, new\_h] |
+| `serialize` | Primitive idempotence, ndarray → list with values preserved |
+
+Hypothesis profiles: 50 examples (default), 200 (CI via `HYPOTHESIS_PROFILE=ci`).
+Configuration in `tests/conftest.py`.

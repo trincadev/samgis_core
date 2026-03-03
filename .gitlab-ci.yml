@@ -51,6 +51,7 @@ test:
     - when: manual
       allow_failure: true
   variables:
+    HYPOTHESIS_PROFILE: ci
     NODE_DIR: /usr
   before_script:
     # install Node.js LTS from nodesource (needed by frontend_builder tests)

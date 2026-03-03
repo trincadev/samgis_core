@@ -1,6 +1,9 @@
 import unittest
 
 import numpy as np
+from hypothesis import assume, given
+from hypothesis import strategies as st
+from hypothesis.extra.numpy import array_shapes, arrays
 
 from tests.prediction_api import helper_assertions
 
@@ -76,3 +79,25 @@ class TestUtilities(unittest.TestCase):
         normalized = normalize_array(arr, new_h=128., type_normalization="float")
         hash_normalized = hash_calculate(normalized, is_file=False)
         helper_assertions.check_hash(hash_normalized, b'+HYPe8utlYKRqrizYPdZUINuIPqv0cIWI1zKa4tscno=')
+
+    @given(s=st.text(alphabet=st.characters(min_codepoint=32, max_codepoint=126)))
+    def test_base64_roundtrip(self, s):
+        from samgis_core.utilities.utilities import base64_decode, base64_encode
+
+        encoded = base64_encode(s).decode("utf-8")
+        self.assertEqual(base64_decode(encoded), s)
+
+    @given(
+        arr=arrays(
+            dtype=np.float64,
+            shape=array_shapes(min_dims=1, max_dims=3, min_side=2, max_side=5),
+            elements=st.floats(min_value=-1e6, max_value=1e6, allow_nan=False, allow_infinity=False),
+        ),
+    )
+    def test_normalize_array_range(self, arr):
+        from samgis_core.utilities.utilities import normalize_array
+
+        assume(arr.max() > arr.min())
+        result = normalize_array(arr, new_h=255.0, type_normalization="float")
+        np.testing.assert_allclose(result.min(), 0.0, atol=1e-6)
+        np.testing.assert_allclose(result.max(), 255.0, atol=1e-6)

@@ -1,6 +1,6 @@
 [project]
 name = "samgis_core"
-version = "4.0.0a1"
+version = "4.0.0a2"
 description = "SamGIS CORE"
 authors = [{name = "alessandro trinca tornidor", email = "alessandro@trinca.tornidor.com"}]
 license = "LicenseRef-PolyForm-Noncommercial-1.0.0"
@@ -31,6 +31,7 @@ onnxruntime = "^1.21.0"
 optional = true
 
 [tool.poetry.group.test.dependencies]
+hypothesis = {version = ">=6.100", extras = ["numpy"]}
 mpld3 = "^0.5.10"
 pytest = "^9.0.2"
 pytest-cov = "^7.0.0"
