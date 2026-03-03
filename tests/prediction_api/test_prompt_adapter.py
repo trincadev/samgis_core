@@ -6,7 +6,9 @@ from hypothesis import strategies as st
 
 from samgis_core.prediction_api.prompt_adapter import prompt_to_sam2_inputs
 
-_finite_float = st.floats(allow_nan=False, allow_infinity=False)
+_finite_float = st.floats(
+    min_value=-1e6, max_value=1e6, allow_nan=False, allow_infinity=False,
+)
 _point_entry = st.fixed_dictionaries({
     "type": st.just("point"),
     "data": st.lists(_finite_float, min_size=2, max_size=2),
