@@ -1237,7 +1237,7 @@ test = ["aiohttp", "boto3 (>=1.2.4)", "fsspec", "hypothesis", "matplotlib", "pac
 
 [[package]]
 name = "sam2-onnx"
-version = "0.1.0"
+version = "0.1.1"
 description = "Lightweight ONNX Runtime inference for SAM 2"
 optional = false
 python-versions = ">=3.12,<3.15"
