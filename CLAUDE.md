@@ -8,7 +8,7 @@ This file provides guidance to Claude Code when working with this repository.
 
 `samgis_core` is the core library for the [samgis-be](https://gitlab.com/aletrn/samgis) backend. It provides ML inference (Segment Anything Model via ONNX Runtime), serialization, utilities, and structured logging. Installed as a dependency by `samgis-be` and `samgis-web`.
 
-**Python:** >=3.12, <3.14
+**Python:** >=3.12, <3.15
 **Build system:** Poetry (poetry-core >=2.0)
 
 ## Project Structure
@@ -18,8 +18,9 @@ samgis_core/
 ├── __init__.py                             # Logging setup, PROJECT_ROOT_FOLDER, MODEL_FOLDER
 ├── __version__.py                          # Dynamic version from package metadata
 ├── prediction_api/
-│   ├── sam_onnx2.py                        # SegmentAnythingONNX2 wrapper (encode/predict)
-│   └── sam_onnx_inference.py               # Inference helpers (get_raster_inference)
+│   ├── ports.py                            # PredictorPort ABC (set_image/predict)
+│   ├── sam2_adapter.py                     # Sam2OnnxPredictor (implements PredictorPort)
+│   └── prompt_adapter.py                   # prompt_to_sam2_inputs (ListDict → arrays)
 └── utilities/
     ├── constants.py                        # DEFAULT_INPUT_SHAPE, model filenames
     ├── type_hints.py                       # Custom types, StrEnum, TypedDicts

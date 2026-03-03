@@ -199,6 +199,7 @@ function_dump_*.json
 
 # onnx models
 *.onnx
+sam2_models
 
 # End of https://www.gitignore.io/api/osx,linux,python,windows,pycharm,visualstudiocode
 

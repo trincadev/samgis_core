@@ -33,8 +33,6 @@ never imports from adapters; adapters import from ports.
 | `ports.py` | `PredictorPort` ABC — `set_image()` / `predict()` |
 | `sam2_adapter.py` | `Sam2OnnxPredictor` — implements port via `sam2_onnx` |
 | `prompt_adapter.py` | `prompt_to_sam2_inputs()` — ListDict → sam2_onnx arrays |
-| `sam_onnx2.py` | Legacy `SegmentAnythingONNX2` wrapper (encode/predict) |
-| `sam_onnx_inference.py` | Legacy `get_raster_inference()` helper |
 
 ### samgis_core/geo/
 | Module | Purpose |

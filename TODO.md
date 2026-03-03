@@ -14,7 +14,7 @@
 - [ ] Integration: update samgis-be to use PredictorPort
 - [ ] Integration: update samgis-web to use PredictorPort
 - [ ] QGIS plugin: vendor samgis_core for plugin distribution
-- [ ] Cleanup: evaluate removing legacy sam_onnx2.py / sam_onnx_inference.py
+- [x] Cleanup: removed legacy sam_onnx2.py / sam_onnx_inference.py and their tests
 - [ ] CI: verify OIDC Trusted Publishing works from v4 branch tags
 - [ ] geo: implement VectorizerPort adapter (geo/ports.py has the ABC, no adapter yet)
 
