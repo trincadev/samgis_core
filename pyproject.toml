@@ -1,10 +1,10 @@
 [project]
 name = "samgis_core"
-version = "4.0.0a2"
+version = "4.0.0a3"
 description = "SamGIS CORE"
 authors = [{name = "alessandro trinca tornidor", email = "alessandro@trinca.tornidor.com"}]
-license = "LicenseRef-PolyForm-Noncommercial-1.0.0"
-license-files = ["LICENSE", "LICENSE-COMMERCIAL"]
+license = "MIT"
+license-files = ["LICENSE"]
 readme = "README.md"
 requires-python = ">=3.12, <3.15"
 dependencies = [
@@ -31,6 +31,7 @@ onnxruntime = "^1.21.0"
 optional = true
 
 [tool.poetry.group.test.dependencies]
+cosmic-ray = ">=8.4"
 hypothesis = {version = ">=6.100", extras = ["numpy"]}
 mpld3 = "^0.5.10"
 pytest = "^9.0.2"
@@ -38,7 +39,11 @@ pytest-cov = "^7.0.0"
 rasterio = "^1.5.0"
 
 [tool.pytest.ini_options]
-addopts = " --cov=samgis_core --cov-report term-missing --cov-report html"
+addopts = " --cov=samgis_core --cov-report term-missing --cov-report html -m 'not integration'"
+markers = [
+    "integration: requires real ONNX models (sam2_models/)",
+    "slow: takes >5s",
+]
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
