@@ -201,9 +201,9 @@ function_dump_*.json
 *.onnx
 sam2_models
 
-# cosmic-ray sessions
+# cosmic-ray
 *.sqlite
-cr_*.toml
+cosmic_ray_output/
 
 # End of https://www.gitignore.io/api/osx,linux,python,windows,pycharm,visualstudiocode
 

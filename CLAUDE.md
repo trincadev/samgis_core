@@ -21,6 +21,10 @@ samgis_core/
 │   ├── ports.py                            # PredictorPort ABC (set_image/predict)
 │   ├── sam2_adapter.py                     # Sam2OnnxPredictor (implements PredictorPort)
 │   └── prompt_adapter.py                   # prompt_to_sam2_inputs (ListDict → arrays)
+├── geo/
+│   ├── ports.py                            # VectorizerPort ABC (mask → GeoJSON)
+│   ├── types.py                            # LatLng, ImagePixelCoordinates, AffineTransform
+│   └── coordinates.py                      # latlng↔pixel conversion, CRS helpers
 └── utilities/
     ├── type_hints.py                       # Custom types, StrEnum, TypedDicts
     ├── serialize.py                        # Recursive object/ndarray/bytes serialization
@@ -31,9 +35,16 @@ samgis_core/
     ├── request_context.py                  # Request-scoped context (bind_request_id/clear)
     └── plot_images.py                      # Matplotlib visualization helpers
 
+scripts/
+└── cosmic_ray/
+    ├── run_cosmic_ray.sh                   # Per-module mutation testing runner
+    ├── cr_filter_skip_lines.py             # Skip print/logging line mutations
+    └── cr_dump.py                          # JSON dump (handles SKIPPED items)
+
 tests/
 ├── events/                                 # Test fixtures (.npy, .npz, images)
 ├── prediction_api/                         # Tests for ML inference
+├── geo/                                    # Tests for geo modules
 └── utilities/                              # Tests for all utility modules
 ```
 
@@ -60,6 +71,21 @@ python -m pytest tests/utilities/test_serialize.py -v
 ```
 
 Test fixtures (`.npy`, `.npz`, images) are committed in `tests/events/`. They are NOT gitignored.
+
+## Mutation Testing
+
+```bash
+# Run cosmic-ray on a single module
+./scripts/cosmic_ray/run_cosmic_ray.sh samgis_core/utilities/serialize.py
+
+# Run all testable modules
+./scripts/cosmic_ray/run_cosmic_ray.sh --all
+
+# Regenerate reports from existing session
+./scripts/cosmic_ray/run_cosmic_ray.sh --report-only samgis_core/utilities/serialize.py
+```
+
+Output goes to `cosmic_ray_output/<module_slug>/`. Config: `cosmic-ray.toml` (whole-package).
 
 ## Key Configuration
 
