@@ -45,7 +45,6 @@ never imports from adapters; adapters import from ports.
 | Module | Purpose |
 |--------|---------|
 | `type_hints.py` | Custom types: `ListDict`, `EmbeddingImage`, `StrEnum`, etc. |
-| `constants.py` | `DEFAULT_INPUT_SHAPE`, model filenames |
 | `serialize.py` | Recursive ndarray / bytes serialization |
 | `utilities.py` | Base64, hashing, array ops |
 | `session_logger.py` | Structlog JSON/console configuration |

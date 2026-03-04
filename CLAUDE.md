@@ -22,7 +22,6 @@ samgis_core/
 │   ├── sam2_adapter.py                     # Sam2OnnxPredictor (implements PredictorPort)
 │   └── prompt_adapter.py                   # prompt_to_sam2_inputs (ListDict → arrays)
 └── utilities/
-    ├── constants.py                        # DEFAULT_INPUT_SHAPE, model filenames
     ├── type_hints.py                       # Custom types, StrEnum, TypedDicts
     ├── serialize.py                        # Recursive object/ndarray/bytes serialization
     ├── utilities.py                        # Base64, hashing, array operations

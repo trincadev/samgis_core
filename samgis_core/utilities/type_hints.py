@@ -2,7 +2,6 @@
 from enum import Enum
 from typing import Any, TypedDict, NewType
 
-from PIL.Image import Image
 from numpy import ndarray
 
 
@@ -48,9 +47,6 @@ class TupleFloat(tuple[float]): pass
 class TupleFloatAny(tuple[float, Any]): pass
 
 
-PIL_Image = Image
-
-
 class StrEnum(str, Enum):
     pass
 
@@ -59,12 +55,6 @@ class EmbeddingImage(TypedDict):
     image_embedding: ndarray
     original_size: TupleInt
     transform_matrix: ndarray
-
-
-class EmbeddingPILImage(TypedDict):
-    image_embedding: ndarray
-    original_size: TupleInt2
-    resized_size: TupleInt2
 
 
 class MatplotlibBackend(StrEnum):
@@ -95,4 +85,3 @@ class MatplotlibBackend(StrEnum):
 
 
 EmbeddingDict = dict[str, EmbeddingImage]
-EmbeddingPILDict = dict[str, EmbeddingPILImage]
