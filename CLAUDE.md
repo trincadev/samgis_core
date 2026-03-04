@@ -28,6 +28,7 @@ samgis_core/
     ├── create_folders_if_not_exists.py     # Safe folder creation
     ├── frontend_builder.py                 # Node.js/pnpm build automation
     ├── session_logger.py                   # Structlog JSON/console configuration
+    ├── request_context.py                  # Request-scoped context (bind_request_id/clear)
     └── plot_images.py                      # Matplotlib visualization helpers
 
 tests/

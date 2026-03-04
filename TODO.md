@@ -8,6 +8,7 @@
 | 2 | SonarQube hardening (S1186, weak-crypto) | Done |
 | 3 | Aikido SAST LFI mitigation (hash_calculate) | Done |
 | 4 | Hypothesis property-based tests (10 tests, 4 modules) | Done |
+| 5 | Request-scoped logging (request_context.py + sam2_onnx stdlib loggers) | Done |
 
 ## Open
 

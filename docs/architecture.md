@@ -48,6 +48,7 @@ never imports from adapters; adapters import from ports.
 | `serialize.py` | Recursive ndarray / bytes serialization |
 | `utilities.py` | Base64, hashing, array ops |
 | `session_logger.py` | Structlog JSON/console configuration |
+| `request_context.py` | Request-scoped context: `bind_request_id()` / `clear_request_context()` |
 | `create_folders_if_not_exists.py` | Safe folder creation |
 | `frontend_builder.py` | Node.js/pnpm build automation |
 | `plot_images.py` | Matplotlib visualization helpers |
@@ -78,6 +79,10 @@ sam2_onnx (external)
 
 prompt_to_sam2_inputs (prompt_adapter.py)
     └── used by Sam2OnnxPredictor
+
+request_context.py (bind_request_id / clear_request_context)
+    └── binds request_id to structlog contextvars
+    └── sam2_onnx stdlib loggers inherit it via foreign_pre_chain
 
 geo/coordinates.py
     └── imports app_logger from samgis_core.__init__
