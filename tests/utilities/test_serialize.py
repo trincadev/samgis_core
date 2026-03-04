@@ -124,6 +124,47 @@ class TestSerialize(unittest.TestCase):
         self.assertDictEqual(result, {"a": 1, "b": 2})
         self.assertTrue(any("will not be serialized" in msg for msg in cm.output))
 
+    def test_serialize_default_excludes_none(self):
+        """Default include_none=False should exclude None-valued keys."""
+        d = {"present": 42, "absent": None}
+        result = serialize(d)
+        self.assertIn("present", result)
+        self.assertNotIn("absent", result)
+
+    def test_serialize_object_with_none_attr_excluded(self):
+        """Non-dict object: attrs with None excluded when include_none=False."""
+        class Obj:
+            def __init__(self):
+                self.visible = "yes"
+                self.hidden = None
+
+        result = serialize(Obj())
+        self.assertIn("visible", result)
+        self.assertNotIn("hidden", result)
+
+    def test_serialize_object_with_none_attr_included(self):
+        """Non-dict object: attrs with None included when include_none=True."""
+        class Obj:
+            def __init__(self):
+                self.visible = "yes"
+                self.hidden = None
+
+        result = serialize(Obj(), include_none=True)
+        self.assertIn("visible", result)
+        self.assertIn("hidden", result)
+        self.assertIsNone(result["hidden"])
+
+    def test_serialize_objectid_continue_not_break(self):
+        """ObjectId keys are skipped, but subsequent keys are still serialized."""
+        from bson import ObjectId
+
+        d = {"_id": ObjectId(), "after_id": "kept", "also": 123}
+        result = serialize(d)
+        self.assertIn("after_id", result)
+        self.assertIn("also", result)
+        self.assertEqual(result["after_id"], "kept")
+        self.assertEqual(result["also"], 123)
+
     @given(
         value=st.one_of(
             st.integers(min_value=-10**9, max_value=10**9),

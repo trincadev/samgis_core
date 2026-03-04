@@ -3,6 +3,9 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 import numpy as np
+from hypothesis import given
+from hypothesis import strategies as st
+from hypothesis.extra.numpy import arrays
 
 from samgis_core.prediction_api.ports import PredictorPort
 
@@ -109,6 +112,30 @@ class TestSam2OnnxPredictor(unittest.TestCase):
         predictor = _make_predictor(MagicMock())
         with self.assertRaises(ValueError):
             predictor.predict([])
+
+    @given(
+        raw_masks=arrays(
+            np.float32,
+            st.tuples(st.just(3), st.integers(1, 16), st.integers(1, 16)),
+            elements=st.floats(-10.0, 10.0, allow_nan=False, allow_infinity=False),
+        ),
+        raw_ious=arrays(np.float32, (3,), elements=st.floats(0.0, 1.0)),
+    )
+    def test_thresholding_always_produces_binary_uint8(self, raw_masks, raw_ious):
+        """Any float32 masks → output is always uint8 with values in {0, 255}."""
+        mock_pred = MagicMock()
+        mock_pred.predict.return_value = (
+            raw_masks,
+            raw_ious,
+            np.zeros((3, 4, 4), dtype=np.float32),
+        )
+        predictor = _make_predictor(mock_pred)
+        prompt = [{"type": "point", "data": [1, 1], "label": 1}]
+        masks, ious = predictor.predict(prompt)
+
+        self.assertEqual(masks.dtype, np.uint8)
+        self.assertTrue(set(np.unique(masks)).issubset({0, 255}))
+        np.testing.assert_array_equal(ious, raw_ious)
 
 
 if __name__ == "__main__":

@@ -80,6 +80,32 @@ class TestUtilities(unittest.TestCase):
         hash_normalized = hash_calculate(normalized, is_file=False)
         helper_assertions.check_hash(hash_normalized, b'+HYPe8utlYKRqrizYPdZUINuIPqv0cIWI1zKa4tscno=')
 
+    def test_is_base64_rejects_invalid_padding(self):
+        """validate=True rejects non-base64 bytes; validate=False would not."""
+        from samgis_core.utilities.utilities import _is_base64
+
+        # "!!!" is NOT valid base64 — validate=True should reject it
+        self.assertFalse(_is_base64("!!!"))
+        # Properly padded but contains invalid chars
+        self.assertFalse(_is_base64("ab!d"))
+
+    def test_hash_calculate_dict_key_order_matters(self):
+        """sort_keys=True ensures stable hashing regardless of insertion order."""
+        from samgis_core.utilities.utilities import hash_calculate
+
+        d1 = {"z": 1, "a": 2}
+        d2 = {"a": 2, "z": 1}
+        h1 = hash_calculate(d1, is_file=False)
+        h2 = hash_calculate(d2, is_file=False)
+        self.assertEqual(h1, h2)
+
+    def test_hash_calculate_path_traversal_blocked(self):
+        """Security: paths outside allowed_root are rejected."""
+        from samgis_core.utilities.utilities import hash_calculate
+
+        with self.assertRaises(ValueError, msg="outside the allowed root"):
+            hash_calculate("/etc/passwd", is_file=True)
+
     @given(s=st.text(alphabet=st.characters(min_codepoint=32, max_codepoint=126)))
     def test_base64_roundtrip(self, s):
         from samgis_core.utilities.utilities import base64_decode, base64_encode

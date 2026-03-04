@@ -151,6 +151,32 @@ def test_deg2num_zoom_10():
     assert y == pytest.approx(512, abs=0.1)
 
 
+def test_deg2num_nonzero_lat_lon():
+    """Non-origin coords: lat=45, lon=90, zoom=2 — verifies both x and y formulas."""
+    from math import asinh, radians, tan, pi
+
+    lat, lon, zoom = 45.0, 90.0, 2
+    n = 2 ** zoom
+    expected_x = (lon + 180) / 360 * n
+    expected_y = (1 - asinh(tan(radians(lat))) / pi) * n / 2
+    x, y = _deg2num(lat=lat, lon=lon, zoom=zoom)
+    assert x == pytest.approx(expected_x, rel=1e-9)
+    assert y == pytest.approx(expected_y, rel=1e-9)
+
+
+def test_deg2num_negative_lat_lon():
+    """Negative coords to exercise sign handling."""
+    from math import asinh, radians, tan, pi
+
+    lat, lon, zoom = -30.0, -60.0, 3
+    n = 2 ** zoom
+    expected_x = (lon + 180) / 360 * n
+    expected_y = (1 - asinh(tan(radians(lat))) / pi) * n / 2
+    x, y = _deg2num(lat=lat, lon=lon, zoom=zoom)
+    assert x == pytest.approx(expected_x, rel=1e-9)
+    assert y == pytest.approx(expected_y, rel=1e-9)
+
+
 # --- Hypothesis property tests ---
 
 

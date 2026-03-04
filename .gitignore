@@ -201,6 +201,10 @@ function_dump_*.json
 *.onnx
 sam2_models
 
+# cosmic-ray sessions
+*.sqlite
+cr_*.toml
+
 # End of https://www.gitignore.io/api/osx,linux,python,windows,pycharm,visualstudiocode
 
 ## .idea files
