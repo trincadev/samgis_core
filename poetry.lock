@@ -2126,22 +2126,20 @@ jupyter = ["ipywidgets (>=7.5.1,<9)"]
 
 [[package]]
 name = "sam2-onnx"
-version = "0.1.1"
+version = "0.2.0"
 description = "Lightweight ONNX Runtime inference for SAM 2"
 optional = false
-python-versions = ">=3.12,<3.15"
+python-versions = "<3.15,>=3.12"
 groups = ["main"]
-files = []
-develop = false
+files = [
+    {file = "sam2_onnx-0.2.0-py3-none-any.whl", hash = "sha256:bb54f199b22bfc7797f55616bdd34e8cd453eb655e968ce17659edfc67a23e5c"},
+    {file = "sam2_onnx-0.2.0.tar.gz", hash = "sha256:a7c218c4eb54f9764857ec6b938ca350be6b3fc159d2baf5a41e4752a141b2a2"},
+]
 
 [package.dependencies]
 numpy = ">=1.24.4"
 onnxruntime = ">=1.17.0"
 pillow = ">=9.4.0"
-
-[package.source]
-type = "directory"
-url = "../sam2/sam2_onnx"
 
 [[package]]
 name = "six"
@@ -2504,4 +2502,4 @@ files = [
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12, <3.15"
-content-hash = "91eceee4ea32b9ad9b68e2d6cf39ab845d9380fc7de3bfeeca902502a653d455"
+content-hash = "6998dcbe40841ecf31223ff4b18f0eb512bcacf179d8162c7e2db8b8bc15bf3b"
