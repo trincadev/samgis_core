@@ -91,11 +91,11 @@ def is_model_downloaded(variant: str = DEFAULT_MODEL) -> bool:
     return all((model_dir / local_name).is_file() for local_name in files.values())
 
 
-def _sha256_file(path: Path) -> str:
+def _sha256_file(path: Path, chunk_size: int = 1 << 20) -> str:
     """Compute SHA-256 hex digest of a file."""
     h = hashlib.sha256()
     with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
+        while chunk := f.read(chunk_size):
             h.update(chunk)
     return h.hexdigest()
 
