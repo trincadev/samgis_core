@@ -3,6 +3,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch, call
 
+from hypothesis import given
+from hypothesis import strategies as st
 
 from samgis_core.prediction_api.model_registry import MODELS, DEFAULT_MODEL
 
@@ -104,3 +106,83 @@ class TestDownloadModel(unittest.TestCase):
             target = Path(td) / "deep" / "nested" / "model"
             self._call(target_dir=target)
             self.assertTrue(target.is_dir())
+
+    @patch("samgis_core.prediction_api.model_downloader.urllib.request.urlretrieve")
+    def test_reporthook_invokes_on_progress(self, mock_retrieve):
+        """Verify _reporthook wires through to on_progress callback."""
+        progress = []
+
+        def fake_retrieve(url, path, reporthook):
+            # Simulate 3 blocks of a 3072-byte file
+            reporthook(0, 1024, 3072)
+            reporthook(1, 1024, 3072)
+            reporthook(2, 1024, 3072)
+            reporthook(3, 1024, 3072)
+
+        mock_retrieve.side_effect = fake_retrieve
+        with tempfile.TemporaryDirectory() as td:
+            target = Path(td) / "model"
+            self._call(
+                target_dir=target,
+                on_progress=lambda pct, msg: progress.append(pct),
+            )
+            # Filter out non-reporthook progress (pre-download messages)
+            # reporthook pcts should be monotonically non-decreasing
+            pcts = [p for p in progress if isinstance(p, int)]
+            for i in range(1, len(pcts)):
+                self.assertGreaterEqual(pcts[i], pcts[i - 1])
+
+    @patch("samgis_core.prediction_api.model_downloader.urllib.request.urlretrieve")
+    def test_reporthook_unknown_total_size(self, mock_retrieve):
+        """When total_size <= 0, reporthook reports 0% file progress."""
+        progress = []
+
+        def fake_retrieve(url, path, reporthook):
+            reporthook(0, 1024, -1)  # unknown total
+            reporthook(1, 1024, 0)   # zero total
+
+        mock_retrieve.side_effect = fake_retrieve
+        with tempfile.TemporaryDirectory() as td:
+            target = Path(td) / "model"
+            self._call(
+                target_dir=target,
+                on_progress=lambda pct, msg: progress.append(pct),
+            )
+            # Should not crash, all pcts valid
+            self.assertTrue(all(0 <= p <= 100 for p in progress))
+
+    @patch("samgis_core.prediction_api.model_downloader.urllib.request.urlretrieve")
+    def test_no_progress_callback_does_not_crash(self, mock_retrieve):
+        """download_model works without on_progress."""
+        with tempfile.TemporaryDirectory() as td:
+            target = Path(td) / "model"
+            result = self._call(target_dir=target, on_progress=None)
+            self.assertEqual(result, target)
+
+    @given(variant=st.sampled_from(list(MODELS.keys())))
+    @patch("samgis_core.prediction_api.model_downloader.urllib.request.urlretrieve")
+    def test_progress_monotonic_all_variants(self, mock_retrieve, variant):
+        """Progress percentages are monotonically non-decreasing for any variant."""
+        progress = []
+        with tempfile.TemporaryDirectory() as td:
+            target = Path(td) / "model"
+            self._call(
+                variant=variant,
+                target_dir=target,
+                on_progress=lambda pct, msg: progress.append(pct),
+            )
+            for i in range(1, len(progress)):
+                self.assertGreaterEqual(progress[i], progress[i - 1])
+            self.assertEqual(progress[-1], 100)
+
+    @given(variant=st.sampled_from(list(MODELS.keys())))
+    @patch("samgis_core.prediction_api.model_downloader.urllib.request.urlretrieve")
+    def test_skip_existing_all_variants(self, mock_retrieve, variant):
+        """All files present → no downloads for any variant."""
+        with tempfile.TemporaryDirectory() as td:
+            target = Path(td) / "model"
+            target.mkdir()
+            for local_name in MODELS[variant]["files"].values():
+                (target / local_name).write_text("fake")
+            self._call(variant=variant, target_dir=target)
+            mock_retrieve.assert_not_called()

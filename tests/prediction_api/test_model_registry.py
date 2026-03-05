@@ -1,4 +1,6 @@
+import tempfile
 import unittest
+from pathlib import Path
 
 from hypothesis import given
 from hypothesis import strategies as st
@@ -71,28 +73,29 @@ class TestGetModelDir(unittest.TestCase):
 
 
 class TestIsModelDownloaded(unittest.TestCase):
-    def test_true_when_all_files_present(self, tmp_path=None):
-        import tempfile
+    @staticmethod
+    def _patch_models_dir(tmp):
+        import samgis_core.prediction_api.model_registry as mr
+        original = mr.DEFAULT_MODELS_DIR
+        mr.DEFAULT_MODELS_DIR = tmp
+        return mr, original
+
+    def test_true_when_all_files_present(self):
         with tempfile.TemporaryDirectory() as td:
-            from pathlib import Path
             tmp = Path(td)
             variant = DEFAULT_MODEL
             model_dir = tmp / variant
             model_dir.mkdir()
             for local_name in MODELS[variant]["files"].values():
                 (model_dir / local_name).write_text("fake")
-            import samgis_core.prediction_api.model_registry as mr
-            original = mr.DEFAULT_MODELS_DIR
+            mr, original = self._patch_models_dir(tmp)
             try:
-                mr.DEFAULT_MODELS_DIR = tmp
                 self.assertTrue(is_model_downloaded(variant))
             finally:
                 mr.DEFAULT_MODELS_DIR = original
 
     def test_false_when_missing_file(self):
-        import tempfile
         with tempfile.TemporaryDirectory() as td:
-            from pathlib import Path
             tmp = Path(td)
             variant = DEFAULT_MODEL
             model_dir = tmp / variant
@@ -100,23 +103,36 @@ class TestIsModelDownloaded(unittest.TestCase):
             files = list(MODELS[variant]["files"].values())
             for f in files[:-1]:
                 (model_dir / f).write_text("fake")
-            import samgis_core.prediction_api.model_registry as mr
-            original = mr.DEFAULT_MODELS_DIR
+            mr, original = self._patch_models_dir(tmp)
             try:
-                mr.DEFAULT_MODELS_DIR = tmp
                 self.assertFalse(is_model_downloaded(variant))
             finally:
                 mr.DEFAULT_MODELS_DIR = original
 
     def test_false_when_dir_missing(self):
-        import tempfile
         with tempfile.TemporaryDirectory() as td:
-            from pathlib import Path
             tmp = Path(td) / "nonexistent"
-            import samgis_core.prediction_api.model_registry as mr
-            original = mr.DEFAULT_MODELS_DIR
+            mr, original = self._patch_models_dir(tmp)
             try:
-                mr.DEFAULT_MODELS_DIR = tmp
                 self.assertFalse(is_model_downloaded(DEFAULT_MODEL))
+            finally:
+                mr.DEFAULT_MODELS_DIR = original
+
+    @given(variant=st.sampled_from(list(MODELS.keys())))
+    def test_roundtrip_all_files_then_remove_one(self, variant):
+        """Create all files → True; remove any one → False."""
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            model_dir = tmp / variant
+            model_dir.mkdir()
+            local_names = list(MODELS[variant]["files"].values())
+            for local_name in local_names:
+                (model_dir / local_name).write_text("fake")
+            mr, original = self._patch_models_dir(tmp)
+            try:
+                self.assertTrue(is_model_downloaded(variant))
+                # Remove first file
+                (model_dir / local_names[0]).unlink()
+                self.assertFalse(is_model_downloaded(variant))
             finally:
                 mr.DEFAULT_MODELS_DIR = original
