@@ -8,6 +8,7 @@ from samgis_core.prediction_api.model_registry import (
     MODELS,
     DEFAULT_MODEL,
     get_model_dir,
+    verify_download,
 )
 
 
@@ -63,6 +64,15 @@ def download_model(
                 on_progress(min(overall, 99), "")
 
         urllib.request.urlretrieve(url, str(target_path), _reporthook)
+
+    if on_progress:
+        on_progress(100, "Verifying checksums...")
+
+    failures = verify_download(variant)
+    if failures:
+        msg = f"SHA-256 mismatch for: {', '.join(failures)}"
+        app_logger.error("checksum verification failed", variant=variant, files=failures)
+        raise OSError(msg)
 
     if on_progress:
         on_progress(100, "Done")

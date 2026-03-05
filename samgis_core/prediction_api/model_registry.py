@@ -1,4 +1,6 @@
 """SAM2 ONNX model variant definitions and download helpers."""
+import hashlib
+import json
 from pathlib import Path
 
 
@@ -38,9 +40,19 @@ _HF_FOLDERS = {
 _SIZE_UINT8_MB = {"tiny": 32, "small": 39, "base_plus": 73, "large": 211}
 _SIZE_FP32_MB = {"tiny": 120, "small": 148, "base_plus": 281, "large": 829}
 
+# SHA-256 checksums keyed by HF folder → remote filename.
+_CHECKSUMS_PATH = Path(__file__).parent / "checksums.json"
+with open(_CHECKSUMS_PATH) as _f:
+    _CHECKSUMS_RAW = json.load(_f)
+_SHA256: dict[str, dict[str, str]] = {
+    k: v for k, v in _CHECKSUMS_RAW.items() if not k.startswith("_")
+}
+CHECKSUMS_COMMIT: str = _CHECKSUMS_RAW.get("_commit", "")
+
 
 def _build_variant(name: str, precision: str, files: dict, size_mb: int) -> dict:
     hf_folder = _HF_FOLDERS[name]
+    folder_hashes = _SHA256.get(hf_folder, {})
     return {
         "label": f"SAM 2.1 {name.replace('_', ' ').title()} ({precision}, ~{size_mb} MB)",
         "size_mb": size_mb,
@@ -48,6 +60,11 @@ def _build_variant(name: str, precision: str, files: dict, size_mb: int) -> dict
         "urls": {
             remote: f"{_HF_BASE}/{hf_folder}/{remote}"
             for remote in files
+        },
+        "sha256": {
+            local: folder_hashes[remote]
+            for remote, local in files.items()
+            if remote in folder_hashes
         },
     }
 
@@ -72,3 +89,27 @@ def is_model_downloaded(variant: str = DEFAULT_MODEL) -> bool:
     model_dir = get_model_dir(variant)
     files = MODELS[variant]["files"]
     return all((model_dir / local_name).is_file() for local_name in files.values())
+
+
+def _sha256_file(path: Path) -> str:
+    """Compute SHA-256 hex digest of a file."""
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def verify_download(variant: str = DEFAULT_MODEL) -> list[str]:
+    """Verify SHA-256 of downloaded files. Returns list of failed filenames (empty = OK)."""
+    model_dir = get_model_dir(variant)
+    expected = MODELS[variant].get("sha256", {})
+    failures = []
+    for local_name, expected_hash in expected.items():
+        path = model_dir / local_name
+        if not path.is_file():
+            failures.append(local_name)
+            continue
+        if _sha256_file(path) != expected_hash:
+            failures.append(local_name)
+    return failures

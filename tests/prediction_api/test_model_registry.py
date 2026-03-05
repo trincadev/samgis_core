@@ -9,9 +9,12 @@ from samgis_core.prediction_api.model_registry import (
     MODELS,
     DEFAULT_MODEL,
     DEFAULT_MODELS_DIR,
+    CHECKSUMS_COMMIT,
     _VARIANTS,
     get_model_dir,
     is_model_downloaded,
+    verify_download,
+    _sha256_file,
 )
 
 
@@ -26,7 +29,7 @@ class TestModelsDict(unittest.TestCase):
 
     def test_each_model_has_required_keys(self):
         for key, info in MODELS.items():
-            for field in ("label", "size_mb", "files", "urls"):
+            for field in ("label", "size_mb", "files", "urls", "sha256"):
                 self.assertIn(field, info, f"{key} missing '{field}'")
 
     def test_uint8_files_rename(self):
@@ -148,5 +151,90 @@ class TestIsModelDownloaded(unittest.TestCase):
                 # Remove first file
                 (model_dir / local_names[0]).unlink()
                 self.assertFalse(is_model_downloaded(variant))
+            finally:
+                mr.DEFAULT_MODELS_DIR = original
+
+
+class TestChecksums(unittest.TestCase):
+    def test_checksums_commit_is_set(self):
+        self.assertTrue(CHECKSUMS_COMMIT)
+        self.assertEqual(len(CHECKSUMS_COMMIT), 40)  # git sha1
+
+    def test_all_variants_have_sha256(self):
+        for key, info in MODELS.items():
+            sha = info["sha256"]
+            # encoder + decoder (metadata.json has no LFS hash)
+            self.assertEqual(len(sha), 2, f"{key}: expected 2 sha256 entries")
+            for local_name, digest in sha.items():
+                self.assertEqual(len(digest), 64, f"{key}/{local_name}: bad hash length")
+
+    def test_sha256_file(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "test.bin"
+            p.write_bytes(b"hello")
+            import hashlib
+            expected = hashlib.sha256(b"hello").hexdigest()
+            self.assertEqual(_sha256_file(p), expected)
+
+
+class TestVerifyDownload(unittest.TestCase):
+    @staticmethod
+    def _patch_models_dir(tmp):
+        import samgis_core.prediction_api.model_registry as mr
+        original = mr.DEFAULT_MODELS_DIR
+        mr.DEFAULT_MODELS_DIR = tmp
+        return mr, original
+
+    def test_pass_when_hashes_match(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            variant = DEFAULT_MODEL
+            model_dir = tmp / variant
+            model_dir.mkdir()
+            sha256_map = MODELS[variant]["sha256"]
+            # Write files whose SHA-256 matches the expected hash
+            for local_name, expected_hash in sha256_map.items():
+                # Write content that produces the expected hash — cheat by
+                # patching _sha256_file instead (we test _sha256_file separately)
+                (model_dir / local_name).write_text("fake")
+            mr, original = self._patch_models_dir(tmp)
+            try:
+                from unittest.mock import patch as _p
+                with _p(
+                    "samgis_core.prediction_api.model_registry._sha256_file",
+                    side_effect=lambda p: sha256_map.get(p.name, "bad"),
+                ):
+                    failures = verify_download(variant)
+                self.assertEqual(failures, [])
+            finally:
+                mr.DEFAULT_MODELS_DIR = original
+
+    def test_fail_when_hash_mismatch(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            variant = DEFAULT_MODEL
+            model_dir = tmp / variant
+            model_dir.mkdir()
+            for local_name in MODELS[variant]["sha256"]:
+                (model_dir / local_name).write_bytes(b"corrupted")
+            mr, original = self._patch_models_dir(tmp)
+            try:
+                failures = verify_download(variant)
+                self.assertEqual(len(failures), 2)  # encoder + decoder
+            finally:
+                mr.DEFAULT_MODELS_DIR = original
+
+    def test_fail_when_file_missing(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            variant = DEFAULT_MODEL
+            model_dir = tmp / variant
+            model_dir.mkdir()
+            # Don't create any files
+            mr, original = self._patch_models_dir(tmp)
+            try:
+                failures = verify_download(variant)
+                self.assertEqual(len(failures), 2)
             finally:
                 mr.DEFAULT_MODELS_DIR = original

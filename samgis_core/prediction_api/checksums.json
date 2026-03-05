@@ -1,0 +1,29 @@
+{
+  "_repo": "https://huggingface.co/aletrn/sam2-onnx-weights",
+  "_commit": "de068d928a4ea2c7ade8cb4e4f19ee2aae1b50c0",
+  "_updated": "2026-03-03",
+  "sam2.1_hiera_tiny": {
+    "encoder.onnx": "48faea2deac480744eddb15ab68b415602f5c6ee65e6149f6962e6151dfe292b",
+    "encoder_uint8.onnx": "3f56845c7a7433b53bbd4faf9e131f0cbee81d8b529c40abdad41b516f773f56",
+    "decoder.onnx": "39ab56f2c77c1a9198eefcc194de1ed455006f65335820b69dc7629a26b67ce9",
+    "decoder_uint8.onnx": "f06cee396c770e276913a6c73990225cb3bd52017e4b2aedee0192daa707c3d2"
+  },
+  "sam2.1_hiera_small": {
+    "encoder.onnx": "4b14f3df57457df901816d721cadaf099d4a5d7664569cc84bdd9362647af3f9",
+    "encoder_uint8.onnx": "9e6695fdf00dd8ec1697f17685bc76f2df772fbec41ee571fc609126c5e4cc0f",
+    "decoder.onnx": "8a355af979487dbfcea26bbee156f131d5acd6a492a21e5398bb196e8987514a",
+    "decoder_uint8.onnx": "63742cc3d92c76a9a65583c4c3228f0e26cb021ac4e9a78653544da9d293e862"
+  },
+  "sam2.1_hiera_base_plus": {
+    "encoder.onnx": "b7b73df0d797edd4f8eace0a1e1b4f3b6bac7d04e7fc2285b19588eec2769e86",
+    "encoder_uint8.onnx": "866b857868fd90af9cfd9ae52ce42f7f08795cb9d5522ece0b20ffcad125212e",
+    "decoder.onnx": "b42a0fbfbf01adefcf838baa55647674fbeed1f9fb5c4a9b887a71374f3934a4",
+    "decoder_uint8.onnx": "44dc632c40a4af1e53db3fdc65f82fd848b7e7e0e4b80f2769fb70d5402d9fbb"
+  },
+  "sam2.1_hiera_large": {
+    "encoder.onnx": "3a5e40de09ba4ac81e3da89e379e8ba6e4c1eeb6a83fcebbd451b0ad4d0dcbb9",
+    "encoder_uint8.onnx": "e9de5f649905c39def0b096c262ec890c78c39b62dc36510e4987279fa74e245",
+    "decoder.onnx": "0adbebb857c602a56567b42b0787642564fcccc407687079591a55a9596c83c6",
+    "decoder_uint8.onnx": "ea8fc14224204db335099b1d4c10400cf92d3c77689eef1ca28073697a6f8cbf"
+  }
+}

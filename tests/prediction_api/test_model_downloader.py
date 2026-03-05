@@ -10,6 +10,14 @@ from samgis_core.prediction_api.model_registry import MODELS, DEFAULT_MODEL
 
 
 class TestDownloadModel(unittest.TestCase):
+    def setUp(self):
+        patcher = patch(
+            "samgis_core.prediction_api.model_downloader.verify_download",
+            return_value=[],
+        )
+        self._mock_verify = patcher.start()
+        self.addCleanup(patcher.stop)
+
     def _call(self, variant=DEFAULT_MODEL, **kwargs):
         from samgis_core.prediction_api.model_downloader import download_model
         return download_model(variant, **kwargs)
@@ -191,3 +199,13 @@ class TestDownloadModel(unittest.TestCase):
                 (target / local_name).write_text("fake")
             self._call(variant=variant, target_dir=target)
             mock_retrieve.assert_not_called()
+
+    @patch("samgis_core.prediction_api.model_downloader.urllib.request.urlretrieve")
+    def test_checksum_failure_raises_os_error(self, mock_retrieve):
+        """OSError raised when verify_download reports failures."""
+        self._mock_verify.return_value = ["encoder.onnx"]
+        with tempfile.TemporaryDirectory() as td:
+            target = Path(td) / "model"
+            with self.assertRaises(OSError) as ctx:
+                self._call(target_dir=target)
+            self.assertIn("encoder.onnx", str(ctx.exception))
