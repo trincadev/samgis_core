@@ -89,6 +89,37 @@ class TestUtilities(unittest.TestCase):
         # Properly padded but contains invalid chars
         self.assertFalse(_is_base64("ab!d"))
 
+    def test_is_base64_rejects_non_alphabet_in_valid_base64(self):
+        """Non-alphabet chars embedded in otherwise valid base64 are rejected.
+
+        validate=True catches these; the re-encode check (L24) is a redundant
+        guard that also rejects them (stripped chars → re-encode mismatch),
+        making the validate=True mutation semantically equivalent.
+        """
+        from samgis_core.utilities.utilities import _is_base64
+
+        # "aGVsbG8=" encodes "hello" — valid base64
+        self.assertTrue(_is_base64("aGVsbG8="))
+        # Same content with whitespace / control chars mixed in
+        self.assertFalse(_is_base64("aGVs bG8="))       # space
+        self.assertFalse(_is_base64("aGVs\nbG8="))      # newline
+        self.assertFalse(_is_base64("aGVs\x00bG8="))    # null byte
+        self.assertFalse(_is_base64("aGVsbG8=\r\n"))    # trailing CRLF
+        # Bytes input with non-alphabet char
+        self.assertFalse(_is_base64(b"aGVs\tbG8="))     # tab
+
+    def test_base64_decode_passthrough_non_base64(self):
+        """base64_decode returns non-base64 strings unchanged."""
+        from samgis_core.utilities.utilities import base64_decode
+
+        # Strings with non-alphabet chars pass through unmodified
+        self.assertEqual(base64_decode("hello world"), "hello world")
+        self.assertEqual(base64_decode("not!base64"), "not!base64")
+        self.assertEqual(base64_decode("aGVs bG8="), "aGVs bG8=")  # space
+        # Non-string input passes through
+        self.assertEqual(base64_decode(42), 42)
+        self.assertEqual(base64_decode(b"raw bytes"), b"raw bytes")
+
     def test_hash_calculate_dict_key_order_matters(self):
         """sort_keys=True ensures stable hashing regardless of insertion order."""
         from samgis_core.utilities.utilities import hash_calculate
