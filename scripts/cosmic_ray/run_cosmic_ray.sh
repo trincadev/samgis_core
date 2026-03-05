@@ -20,6 +20,8 @@ PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
 # --- All testable modules ---
 ALL_MODULES=(
+    "samgis_core/prediction_api/model_registry.py"
+    "samgis_core/prediction_api/model_downloader.py"
     "samgis_core/prediction_api/prompt_adapter.py"
     "samgis_core/prediction_api/sam2_adapter.py"
     "samgis_core/geo/coordinates.py"

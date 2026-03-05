@@ -20,7 +20,9 @@ samgis_core/
 ├── prediction_api/
 │   ├── ports.py                            # PredictorPort ABC (set_image/predict)
 │   ├── sam2_adapter.py                     # Sam2OnnxPredictor (implements PredictorPort)
-│   └── prompt_adapter.py                   # prompt_to_sam2_inputs (ListDict → arrays)
+│   ├── prompt_adapter.py                   # prompt_to_sam2_inputs (ListDict → arrays)
+│   ├── model_registry.py                   # MODELS dict (8 variants), get_model_dir, is_model_downloaded
+│   └── model_downloader.py                 # download_model() with optional progress callback
 ├── geo/
 │   ├── ports.py                            # VectorizerPort ABC (mask → GeoJSON)
 │   ├── types.py                            # LatLng, ImagePixelCoordinates, AffineTransform
