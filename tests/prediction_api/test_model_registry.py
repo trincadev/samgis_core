@@ -51,6 +51,20 @@ class TestModelsDict(unittest.TestCase):
     def test_default_model_in_models(self):
         self.assertIn(DEFAULT_MODEL, MODELS)
 
+    def test_size_mb_values(self):
+        expected = {
+            "sam2.1_hiera_tiny_uint8": 32,
+            "sam2.1_hiera_small_uint8": 39,
+            "sam2.1_hiera_base_plus_uint8": 73,
+            "sam2.1_hiera_large_uint8": 211,
+            "sam2.1_hiera_tiny_fp32": 120,
+            "sam2.1_hiera_small_fp32": 148,
+            "sam2.1_hiera_base_plus_fp32": 281,
+            "sam2.1_hiera_large_fp32": 829,
+        }
+        for key, size in expected.items():
+            self.assertEqual(MODELS[key]["size_mb"], size, f"{key} size mismatch")
+
     def test_all_variants_have_both_precisions(self):
         for v in _VARIANTS:
             self.assertIn(f"sam2.1_hiera_{v}_uint8", MODELS)

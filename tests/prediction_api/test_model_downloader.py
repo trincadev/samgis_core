@@ -126,9 +126,11 @@ class TestDownloadModel(unittest.TestCase):
                 target_dir=target,
                 on_progress=lambda pct, msg: progress.append(pct),
             )
-            # Filter out non-reporthook progress (pre-download messages)
-            # reporthook pcts should be monotonically non-decreasing
+            # All progress values must be in [0, 100] and non-decreasing
             pcts = [p for p in progress if isinstance(p, int)]
+            for pct in pcts:
+                self.assertGreaterEqual(pct, 0)
+                self.assertLessEqual(pct, 100)
             for i in range(1, len(pcts)):
                 self.assertGreaterEqual(pcts[i], pcts[i - 1])
 
@@ -162,7 +164,7 @@ class TestDownloadModel(unittest.TestCase):
     @given(variant=st.sampled_from(list(MODELS.keys())))
     @patch("samgis_core.prediction_api.model_downloader.urllib.request.urlretrieve")
     def test_progress_monotonic_all_variants(self, mock_retrieve, variant):
-        """Progress percentages are monotonically non-decreasing for any variant."""
+        """Progress percentages are monotonically non-decreasing and in [0, 100]."""
         progress = []
         with tempfile.TemporaryDirectory() as td:
             target = Path(td) / "model"
@@ -171,6 +173,9 @@ class TestDownloadModel(unittest.TestCase):
                 target_dir=target,
                 on_progress=lambda pct, msg: progress.append(pct),
             )
+            for pct in progress:
+                self.assertGreaterEqual(pct, 0)
+                self.assertLessEqual(pct, 100)
             for i in range(1, len(progress)):
                 self.assertGreaterEqual(progress[i], progress[i - 1])
             self.assertEqual(progress[-1], 100)
