@@ -21,6 +21,12 @@ Source = "https://gitlab.com/aletrn/samgis_core"
 
 [tool.poetry]
 
+[tool.poetry.group.dev]
+optional = true
+
+[tool.poetry.group.dev.dependencies]
+pyright = ">=1.1.400"
+
 [tool.poetry.group.onnxruntime]
 optional = true
 
