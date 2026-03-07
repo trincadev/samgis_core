@@ -205,6 +205,9 @@ sam2_models
 *.sqlite
 cosmic_ray_output/
 
+# soak SAST reports
+soak-reports/
+
 # End of https://www.gitignore.io/api/osx,linux,python,windows,pycharm,visualstudiocode
 
 ## .idea files
