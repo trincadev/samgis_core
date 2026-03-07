@@ -14,12 +14,25 @@ test_dict_list_dict = {
     "name": "volcanoes",
     "crs": {"type": "name", "properties": {"name": "urn:ogc:def:crs:OGC:1.3:CRS84"}},
     "features": [
-        {"type": "Feature", "properties": {"Volcano_Number": 283010, "Volcano_Name": "Izu-Tobu", "prop_none": None},
-         "geometry": {"type": "Point", "coordinates": [139.098, 34.9]}},
-        {"type": "Feature",
-         "properties": {"Volcano_Number": 283020, "Volcano_Name": "Hakoneyama", "ndarray": np.array([1])},
-         "geometry": {"type": "Point", "coordinates": [139.021, 35.233]}}
-    ]
+        {
+            "type": "Feature",
+            "properties": {
+                "Volcano_Number": 283010,
+                "Volcano_Name": "Izu-Tobu",
+                "prop_none": None,
+            },
+            "geometry": {"type": "Point", "coordinates": [139.098, 34.9]},
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "Volcano_Number": 283020,
+                "Volcano_Name": "Hakoneyama",
+                "ndarray": np.array([1]),
+            },
+            "geometry": {"type": "Point", "coordinates": [139.021, 35.233]},
+        },
+    ],
 }
 
 
@@ -33,15 +46,15 @@ class TestSerialize(unittest.TestCase):
 
         # test: serialize nd.float*, number as key => str
         np_int_4 = np.asarray([87], dtype=np.int64)[0]
-        d2 = {"b": np.float32(45.0), 3: 33, 1.56: np_int_4, 3.5: 44.0, "d": "b", "tuple": (1, 2)}
-        expected_d2 = {
-            'b': 45.0,
+        d2 = {
+            "b": np.float32(45.0),
             3: 33,
-            1.56: 87,
+            1.56: np_int_4,
             3.5: 44.0,
-            'd': 'b',
-            "tuple": [1, 2]
+            "d": "b",
+            "tuple": (1, 2),
         }
+        expected_d2 = {"b": 45.0, 3: 33, 1.56: 87, 3.5: 44.0, "d": "b", "tuple": [1, 2]}
         serialized_d2 = serialize(d2)
         self.assertDictEqual(serialized_d2, expected_d2)
 
@@ -49,7 +62,12 @@ class TestSerialize(unittest.TestCase):
         d3 = {"e": [{"q": 123}, {"q": 456}], "a": np.arange(1.1, 16.88).reshape(4, 4)}
         expected_d3 = {
             "e": [{"q": 123}, {"q": 456}],
-            'a': [[1.1, 2.1, 3.1, 4.1], [5.1, 6.1, 7.1, 8.1], [9.1, 10.1, 11.1, 12.1], [13.1, 14.1, 15.1, 16.1]]
+            "a": [
+                [1.1, 2.1, 3.1, 4.1],
+                [5.1, 6.1, 7.1, 8.1],
+                [9.1, 10.1, 11.1, 12.1],
+                [13.1, 14.1, 15.1, 16.1],
+            ],
         }
         self.assertDictEqual(serialize(d3), expected_d3)
 
@@ -60,45 +78,88 @@ class TestSerialize(unittest.TestCase):
         exception = serialize({"k": e})
         self.assertDictEqual(
             exception,
-            {'k': {'msg': 'x', 'type': "<class 'json.decoder.JSONDecodeError'>", 'doc': 'what we are?', 'pos': 111,
-                   'lineno': 1, 'colno': 112}}
+            {
+                "k": {
+                    "msg": "x",
+                    "type": "<class 'json.decoder.JSONDecodeError'>",
+                    "doc": "what we are?",
+                    "pos": 111,
+                    "lineno": 1,
+                    "colno": 112,
+                }
+            },
         )
 
     def test_serialize_bytes(self):
         self.assertDictEqual(
-            serialize({"k": b"x"}),
-            {'k': {'value': 'eA==', 'type': 'bytes'}}
+            serialize({"k": b"x"}), {"k": {"value": "eA==", "type": "bytes"}}
         )
 
     def test_serialize_dict_list_dict(self):
         serialized_dict_no_none = serialize(test_dict_list_dict, include_none=False)
-        self.assertDictEqual(serialized_dict_no_none, {
-            'type': 'FeatureCollection',
-            'name': 'volcanoes',
-            'crs': {'type': 'name', 'properties': {'name': 'urn:ogc:def:crs:OGC:1.3:CRS84'}},
-            'features': [
-                {'type': 'Feature', 'properties': {'Volcano_Number': 283010, 'Volcano_Name': 'Izu-Tobu'},
-                 'geometry': {'type': 'Point', 'coordinates': [139.098, 34.9]}},
-                {'type': 'Feature',
-                 'properties': {'Volcano_Number': 283020, 'Volcano_Name': 'Hakoneyama', 'ndarray': [1]},
-                 'geometry': {'type': 'Point', 'coordinates': [139.021, 35.233]}}
-            ]
-        })
+        self.assertDictEqual(
+            serialized_dict_no_none,
+            {
+                "type": "FeatureCollection",
+                "name": "volcanoes",
+                "crs": {
+                    "type": "name",
+                    "properties": {"name": "urn:ogc:def:crs:OGC:1.3:CRS84"},
+                },
+                "features": [
+                    {
+                        "type": "Feature",
+                        "properties": {
+                            "Volcano_Number": 283010,
+                            "Volcano_Name": "Izu-Tobu",
+                        },
+                        "geometry": {"type": "Point", "coordinates": [139.098, 34.9]},
+                    },
+                    {
+                        "type": "Feature",
+                        "properties": {
+                            "Volcano_Number": 283020,
+                            "Volcano_Name": "Hakoneyama",
+                            "ndarray": [1],
+                        },
+                        "geometry": {"type": "Point", "coordinates": [139.021, 35.233]},
+                    },
+                ],
+            },
+        )
 
         serialized_dict_wiht_none = serialize(test_dict_list_dict, include_none=True)
-        self.assertDictEqual(serialized_dict_wiht_none, {
-            'type': 'FeatureCollection',
-            'name': 'volcanoes',
-            'crs': {'type': 'name', 'properties': {'name': 'urn:ogc:def:crs:OGC:1.3:CRS84'}},
-            'features': [
-                {'type': 'Feature',
-                 'properties': {'Volcano_Number': 283010, 'Volcano_Name': 'Izu-Tobu', 'prop_none': None},
-                 'geometry': {'type': 'Point', 'coordinates': [139.098, 34.9]}},
-                {'type': 'Feature',
-                 'properties': {'Volcano_Number': 283020, 'Volcano_Name': 'Hakoneyama', 'ndarray': [1]},
-                 'geometry': {'type': 'Point', 'coordinates': [139.021, 35.233]}}
-            ]
-        })
+        self.assertDictEqual(
+            serialized_dict_wiht_none,
+            {
+                "type": "FeatureCollection",
+                "name": "volcanoes",
+                "crs": {
+                    "type": "name",
+                    "properties": {"name": "urn:ogc:def:crs:OGC:1.3:CRS84"},
+                },
+                "features": [
+                    {
+                        "type": "Feature",
+                        "properties": {
+                            "Volcano_Number": 283010,
+                            "Volcano_Name": "Izu-Tobu",
+                            "prop_none": None,
+                        },
+                        "geometry": {"type": "Point", "coordinates": [139.098, 34.9]},
+                    },
+                    {
+                        "type": "Feature",
+                        "properties": {
+                            "Volcano_Number": 283020,
+                            "Volcano_Name": "Hakoneyama",
+                            "ndarray": [1],
+                        },
+                        "geometry": {"type": "Point", "coordinates": [139.021, 35.233]},
+                    },
+                ],
+            },
+        )
 
     def test_serialize_list_subclass(self):
         class ListStr(list):
@@ -118,7 +179,7 @@ class TestSerialize(unittest.TestCase):
             pass
 
         cd = CustomDict(a=1, b=2)
-        cd.extra = "hidden"
+        cd.extra = "hidden"  # type: ignore[attr-defined]
         with self.assertLogs("samgis_core", level=logging.WARNING) as cm:
             result = serialize(cd)
         self.assertDictEqual(result, {"a": 1, "b": 2})
@@ -133,6 +194,7 @@ class TestSerialize(unittest.TestCase):
 
     def test_serialize_object_with_none_attr_excluded(self):
         """Non-dict object: attrs with None excluded when include_none=False."""
+
         class Obj:
             def __init__(self):
                 self.visible = "yes"
@@ -144,6 +206,7 @@ class TestSerialize(unittest.TestCase):
 
     def test_serialize_object_with_none_attr_included(self):
         """Non-dict object: attrs with None included when include_none=True."""
+
         class Obj:
             def __init__(self):
                 self.visible = "yes"
@@ -167,7 +230,7 @@ class TestSerialize(unittest.TestCase):
 
     @given(
         value=st.one_of(
-            st.integers(min_value=-10**9, max_value=10**9),
+            st.integers(min_value=-(10**9), max_value=10**9),
             st.floats(allow_nan=False, allow_infinity=False),
             st.text(max_size=50),
             st.booleans(),
@@ -180,7 +243,9 @@ class TestSerialize(unittest.TestCase):
         arr=arrays(
             dtype=floating_dtypes(sizes=(32, 64)),
             shape=array_shapes(min_dims=1, max_dims=3, min_side=1, max_side=5),
-            elements=st.floats(min_value=-1e6, max_value=1e6, allow_nan=False, allow_infinity=False),
+            elements=st.floats(
+                min_value=-1e6, max_value=1e6, allow_nan=False, allow_infinity=False
+            ),
         )
     )
     def test_serialize_ndarray_produces_list(self, arr):

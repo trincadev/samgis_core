@@ -1,4 +1,5 @@
 """Sam2OnnxPredictor -- PredictorPort adapter backed by sam2_onnx."""
+
 from pathlib import Path
 
 import numpy as np
@@ -19,7 +20,7 @@ class Sam2OnnxPredictor(PredictorPort):
     """
 
     def __init__(self, model_dir: str | Path) -> None:
-        from sam2_onnx import OnnxImagePredictor, Sam2OnnxSession
+        from sam2_onnx import OnnxImagePredictor, Sam2OnnxSession  # type: ignore[import-untyped]
 
         self._predictor = OnnxImagePredictor(Sam2OnnxSession(model_dir=model_dir))
 

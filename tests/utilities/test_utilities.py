@@ -15,25 +15,27 @@ class TestUtilities(unittest.TestCase):
         size = 5
         input_arr = np.arange(size**2).reshape((size, size))
         hash_output = hash_calculate(input_arr, is_file=False)
-        self.assertEqual(hash_output, b'KgoWp86FwhH2tuinWOfsCfn9d+Iw6B10wwqFfdUeLeY=')
+        self.assertEqual(hash_output, b"KgoWp86FwhH2tuinWOfsCfn9d+Iw6B10wwqFfdUeLeY=")
 
         hash_output = hash_calculate({"arr": input_arr}, is_file=False)
-        self.assertEqual(hash_output, b'M/EYsBPRQLVP9T299xHyOrtT7bdCkIDaMmW2hslMays=')
+        self.assertEqual(hash_output, b"M/EYsBPRQLVP9T299xHyOrtT7bdCkIDaMmW2hslMays=")
 
         hash_output = hash_calculate("a test string...", is_file=False)
-        self.assertEqual(hash_output, b'29a8JwujQklQ6MKQhPyix6G1i/7Pp0uUg5wFybKuCC0=')
+        self.assertEqual(hash_output, b"29a8JwujQklQ6MKQhPyix6G1i/7Pp0uUg5wFybKuCC0=")
 
         hash_output = hash_calculate("123123123", is_file=False)
-        self.assertEqual(hash_output, b'ky88G1YlfOhTmsJp16q0JVDaz4gY0HXwvfGZBWKq4+8=')
+        self.assertEqual(hash_output, b"ky88G1YlfOhTmsJp16q0JVDaz4gY0HXwvfGZBWKq4+8=")
 
         hash_output = hash_calculate(b"a byte test string...", is_file=False)
-        self.assertEqual(hash_output, b'dgSt/jiqLk0HJ09Xqe/BWzMvnYiOqzWlcSCCfN767zA=')
+        self.assertEqual(hash_output, b"dgSt/jiqLk0HJ09Xqe/BWzMvnYiOqzWlcSCCfN767zA=")
 
         with self.assertRaises(ValueError):
             try:
-                hash_calculate(1, is_file=False)
+                hash_calculate(1, is_file=False)  # type: ignore[arg-type]
             except ValueError as ve:
-                self.assertEqual(str(ve), "variable 'arr':1 of type '<class 'int'>' not yet handled.")
+                self.assertEqual(
+                    str(ve), "variable 'arr':1 of type '<class 'int'>' not yet handled."
+                )
                 raise ve
 
     def test_base64_encode_decode(self):
@@ -42,13 +44,13 @@ class TestUtilities(unittest.TestCase):
         dict_decode_encode = {
             "": [b"", ""],
             "hello": [b"aGVsbG8=", "hello"],
-            "aGVsbG8=": [b"YUdWc2JHOD0=", "hello"]
+            "aGVsbG8=": [b"YUdWc2JHOD0=", "hello"],
         }
         for input_string, expected_output_list in dict_decode_encode.items():
             encoded_output = base64_encode(input_string)
             self.assertEqual(encoded_output, expected_output_list[0])
 
-            input_bytes1 = bytes(input_string.encode('utf-8'))
+            input_bytes1 = bytes(input_string.encode("utf-8"))
             encoded_output = base64_encode(input_bytes1)
             self.assertEqual(encoded_output, expected_output_list[0])
 
@@ -60,7 +62,7 @@ class TestUtilities(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             try:
-                base64_encode(1)
+                base64_encode(1)  # type: ignore[arg-type]
             except ValueError as ve:
                 self.assertEqual(str(ve), "Argument must be string or bytes")
                 raise ve
@@ -72,13 +74,19 @@ class TestUtilities(unittest.TestCase):
         arr[4:7, 2:8] = 89
         normalized = normalize_array(arr)
         hash_img = hash_calculate(normalized, is_file=False)
-        helper_assertions.check_hash(hash_img, b'UdCAAQI/QcfLG8Hzgivf7FPSegNwQSXEaXX5d0Lg1Z0=')
+        helper_assertions.check_hash(
+            hash_img, b"UdCAAQI/QcfLG8Hzgivf7FPSegNwQSXEaXX5d0Lg1Z0="
+        )
         normalized = normalize_array(arr, new_h=1)
         hash_normalized = hash_calculate(normalized, is_file=False)
-        helper_assertions.check_hash(hash_normalized, b'CZsH43+hgXZjXTqhzW7Rv4Qd93eHfd7QU7BnObmZUsc=')
-        normalized = normalize_array(arr, new_h=128., type_normalization="float")
+        helper_assertions.check_hash(
+            hash_normalized, b"CZsH43+hgXZjXTqhzW7Rv4Qd93eHfd7QU7BnObmZUsc="
+        )
+        normalized = normalize_array(arr, new_h=128.0, type_normalization="float")
         hash_normalized = hash_calculate(normalized, is_file=False)
-        helper_assertions.check_hash(hash_normalized, b'+HYPe8utlYKRqrizYPdZUINuIPqv0cIWI1zKa4tscno=')
+        helper_assertions.check_hash(
+            hash_normalized, b"+HYPe8utlYKRqrizYPdZUINuIPqv0cIWI1zKa4tscno="
+        )
 
     def test_is_base64_rejects_invalid_padding(self):
         """validate=True rejects non-base64 bytes; validate=False would not."""
@@ -101,12 +109,12 @@ class TestUtilities(unittest.TestCase):
         # "aGVsbG8=" encodes "hello" — valid base64
         self.assertTrue(_is_base64("aGVsbG8="))
         # Same content with whitespace / control chars mixed in
-        self.assertFalse(_is_base64("aGVs bG8="))       # space
-        self.assertFalse(_is_base64("aGVs\nbG8="))      # newline
-        self.assertFalse(_is_base64("aGVs\x00bG8="))    # null byte
-        self.assertFalse(_is_base64("aGVsbG8=\r\n"))    # trailing CRLF
+        self.assertFalse(_is_base64("aGVs bG8="))  # space
+        self.assertFalse(_is_base64("aGVs\nbG8="))  # newline
+        self.assertFalse(_is_base64("aGVs\x00bG8="))  # null byte
+        self.assertFalse(_is_base64("aGVsbG8=\r\n"))  # trailing CRLF
         # Bytes input with non-alphabet char
-        self.assertFalse(_is_base64(b"aGVs\tbG8="))     # tab
+        self.assertFalse(_is_base64(b"aGVs\tbG8="))  # tab
 
     def test_base64_decode_passthrough_non_base64(self):
         """base64_decode returns non-base64 strings unchanged."""
@@ -148,7 +156,9 @@ class TestUtilities(unittest.TestCase):
         arr=arrays(
             dtype=np.float64,
             shape=array_shapes(min_dims=1, max_dims=3, min_side=2, max_side=5),
-            elements=st.floats(min_value=-1e6, max_value=1e6, allow_nan=False, allow_infinity=False),
+            elements=st.floats(
+                min_value=-1e6, max_value=1e6, allow_nan=False, allow_infinity=False
+            ),
         ),
     )
     def test_normalize_array_range(self, arr):

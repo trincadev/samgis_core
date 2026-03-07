@@ -1,50 +1,21 @@
 """custom type hints"""
+
 from enum import Enum
 from typing import Any, TypedDict, NewType
 
 from numpy import ndarray
 
 
-class ListStr(list[str]): pass
+ListStr = list[str]
+ListDict = list[dict]
 
+TupleInt = tuple[int, ...]
+TupleInt2 = NewType("TupleInt2", tuple[int, int])
 
-class DictStrInt(dict[str, int]): pass
-
-
-class DictStr(dict[str]): pass
-
-
-class DictStrAny(dict[str, Any]): pass
-
-
-class ListDict(list[dict]): pass
-
-
-class ListFloat(list[float]): pass
-
-
-class ListInt(list[int]): pass
-
-
-class TupleInt(tuple[int]): pass
-
-
-TupleInt2 = NewType("TupleInt", tuple[int, int])
-
-
-class TupleNdarrayInt(tuple[ndarray, int]): pass
-
-
-class TupleNdarrayFloat(tuple[ndarray, float]): pass
-
-
-class LlistFloat(ListFloat): pass
-
-
-class TupleFloat(tuple[float]): pass
-
-
-class TupleFloatAny(tuple[float, Any]): pass
+TupleNdarrayInt = tuple[ndarray, int]
+TupleNdarrayFloat = tuple[ndarray, float]
+TupleFloat = tuple[float, ...]
+TupleFloatAny = tuple[float, Any]
 
 
 class StrEnum(str, Enum):

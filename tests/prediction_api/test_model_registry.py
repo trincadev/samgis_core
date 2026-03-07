@@ -93,8 +93,9 @@ class TestIsModelDownloaded(unittest.TestCase):
     @staticmethod
     def _patch_models_dir(tmp):
         import samgis_core.prediction_api.model_registry as mr
+
         original = mr.DEFAULT_MODELS_DIR
-        mr.DEFAULT_MODELS_DIR = tmp
+        mr.DEFAULT_MODELS_DIR = tmp  # type: ignore[attr-defined]
         return mr, original
 
     def test_true_when_all_files_present(self):
@@ -109,7 +110,7 @@ class TestIsModelDownloaded(unittest.TestCase):
             try:
                 self.assertTrue(is_model_downloaded(variant))
             finally:
-                mr.DEFAULT_MODELS_DIR = original
+                mr.DEFAULT_MODELS_DIR = original  # type: ignore[attr-defined]
 
     def test_false_when_missing_file(self):
         with tempfile.TemporaryDirectory() as td:
@@ -124,7 +125,7 @@ class TestIsModelDownloaded(unittest.TestCase):
             try:
                 self.assertFalse(is_model_downloaded(variant))
             finally:
-                mr.DEFAULT_MODELS_DIR = original
+                mr.DEFAULT_MODELS_DIR = original  # type: ignore[attr-defined]
 
     def test_false_when_dir_missing(self):
         with tempfile.TemporaryDirectory() as td:
@@ -133,7 +134,7 @@ class TestIsModelDownloaded(unittest.TestCase):
             try:
                 self.assertFalse(is_model_downloaded(DEFAULT_MODEL))
             finally:
-                mr.DEFAULT_MODELS_DIR = original
+                mr.DEFAULT_MODELS_DIR = original  # type: ignore[attr-defined]
 
     @given(variant=st.sampled_from(list(MODELS.keys())))
     def test_roundtrip_all_files_then_remove_one(self, variant):
@@ -152,7 +153,7 @@ class TestIsModelDownloaded(unittest.TestCase):
                 (model_dir / local_names[0]).unlink()
                 self.assertFalse(is_model_downloaded(variant))
             finally:
-                mr.DEFAULT_MODELS_DIR = original
+                mr.DEFAULT_MODELS_DIR = original  # type: ignore[attr-defined]
 
 
 class TestChecksums(unittest.TestCase):
@@ -166,13 +167,16 @@ class TestChecksums(unittest.TestCase):
             # encoder + decoder (metadata.json has no LFS hash)
             self.assertEqual(len(sha), 2, f"{key}: expected 2 sha256 entries")
             for local_name, digest in sha.items():
-                self.assertEqual(len(digest), 64, f"{key}/{local_name}: bad hash length")
+                self.assertEqual(
+                    len(digest), 64, f"{key}/{local_name}: bad hash length"
+                )
 
     def test_sha256_file(self):
         with tempfile.TemporaryDirectory() as td:
             p = Path(td) / "test.bin"
             p.write_bytes(b"hello")
             import hashlib
+
             expected = hashlib.sha256(b"hello").hexdigest()
             self.assertEqual(_sha256_file(p), expected)
 
@@ -181,12 +185,12 @@ class TestVerifyDownload(unittest.TestCase):
     @staticmethod
     def _patch_models_dir(tmp):
         import samgis_core.prediction_api.model_registry as mr
+
         original = mr.DEFAULT_MODELS_DIR
-        mr.DEFAULT_MODELS_DIR = tmp
+        mr.DEFAULT_MODELS_DIR = tmp  # type: ignore[attr-defined]
         return mr, original
 
     def test_pass_when_hashes_match(self):
-        import hashlib
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
             variant = DEFAULT_MODEL
@@ -201,6 +205,7 @@ class TestVerifyDownload(unittest.TestCase):
             mr, original = self._patch_models_dir(tmp)
             try:
                 from unittest.mock import patch as _p
+
                 with _p(
                     "samgis_core.prediction_api.model_registry._sha256_file",
                     side_effect=lambda p: sha256_map.get(p.name, "bad"),
@@ -208,7 +213,7 @@ class TestVerifyDownload(unittest.TestCase):
                     failures = verify_download(variant)
                 self.assertEqual(failures, [])
             finally:
-                mr.DEFAULT_MODELS_DIR = original
+                mr.DEFAULT_MODELS_DIR = original  # type: ignore[attr-defined]
 
     def test_fail_when_hash_mismatch(self):
         with tempfile.TemporaryDirectory() as td:
@@ -223,7 +228,7 @@ class TestVerifyDownload(unittest.TestCase):
                 failures = verify_download(variant)
                 self.assertEqual(len(failures), 2)  # encoder + decoder
             finally:
-                mr.DEFAULT_MODELS_DIR = original
+                mr.DEFAULT_MODELS_DIR = original  # type: ignore[attr-defined]
 
     def test_fail_when_file_missing(self):
         with tempfile.TemporaryDirectory() as td:
@@ -237,4 +242,4 @@ class TestVerifyDownload(unittest.TestCase):
                 failures = verify_download(variant)
                 self.assertEqual(len(failures), 2)
             finally:
-                mr.DEFAULT_MODELS_DIR = original
+                mr.DEFAULT_MODELS_DIR = original  # type: ignore[attr-defined]

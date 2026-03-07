@@ -1,10 +1,11 @@
 """Serialize objects"""
+
 from typing import Any, Mapping
 
 from samgis_core import app_logger
 
 
-def serialize(obj: Any, include_none: bool = False):
+def serialize(obj: Any, include_none: bool = False) -> Any:
     """
     Return the input object into a serializable one
 
@@ -19,7 +20,11 @@ def serialize(obj: Any, include_none: bool = False):
 
 
 def _serialize(obj: Any, include_none: bool):
-    from numpy import ndarray as np_ndarray, floating as np_floating, integer as np_integer
+    from numpy import (
+        ndarray as np_ndarray,
+        floating as np_floating,
+        integer as np_integer,
+    )
 
     primitive = (int, float, str, bool)
     # print(type(obj))
@@ -47,16 +52,22 @@ def _serialize(obj: Any, include_none: bool):
         else:
             return _serialize_object(obj, include_none)
     except Exception as e_serialize:
-        app_logger.error(f"e_serialize::{e_serialize}, type_obj:{type(obj)}, obj:{obj}.")
+        app_logger.error(
+            f"e_serialize::{e_serialize}, type_obj:{type(obj)}, obj:{obj}."
+        )
         return f"object_name:{str(obj)}__object_type_str:{str(type(obj))}."
 
 
 def _serialize_object(obj: Mapping[Any, object], include_none: bool) -> dict[str, Any]:
-    from bson import ObjectId
+    from bson import ObjectId  # type: ignore[import-untyped]
 
     res = {}
     if not isinstance(obj, dict):
-        keys = [i for i in obj.__dict__.keys() if (getattr(obj, i) is not None) or include_none]
+        keys = [
+            i
+            for i in obj.__dict__.keys()
+            if (getattr(obj, i) is not None) or include_none
+        ]
     else:
         if type(obj) is not dict and obj.__dict__:
             app_logger.warning(
@@ -80,8 +91,9 @@ def _serialize_list(ls: list, include_none: bool) -> list:
 
 def _serialize_bytes(b: bytes) -> dict[str, str]:
     import base64
+
     encoded = base64.b64encode(b)
-    return {"value": encoded.decode('ascii'), "type": "bytes"}
+    return {"value": encoded.decode("ascii"), "type": "bytes"}
 
 
 def _serialize_exception(e: Exception) -> dict[str, str]:

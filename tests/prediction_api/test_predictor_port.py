@@ -8,7 +8,7 @@ from samgis_core.prediction_api.ports import PredictorPort
 class TestPredictorPort(unittest.TestCase):
     def test_cannot_instantiate(self):
         with self.assertRaises(TypeError):
-            PredictorPort()
+            PredictorPort()  # type: ignore[abstract]
 
     def test_missing_set_image_raises(self):
         class IncompletePredictor(PredictorPort):
@@ -16,7 +16,7 @@ class TestPredictorPort(unittest.TestCase):
                 return np.zeros((1, 2, 2), dtype=np.uint8), np.array([0.9])
 
         with self.assertRaises(TypeError):
-            IncompletePredictor()
+            IncompletePredictor()  # type: ignore[abstract]
 
     def test_missing_predict_raises(self):
         class IncompletePredictor(PredictorPort):
@@ -24,7 +24,7 @@ class TestPredictorPort(unittest.TestCase):
                 """No-op — only set_image implemented to verify missing predict() raises."""
 
         with self.assertRaises(TypeError):
-            IncompletePredictor()
+            IncompletePredictor()  # type: ignore[abstract]
 
     def test_concrete_subclass_works(self):
         class DummyPredictor(PredictorPort):

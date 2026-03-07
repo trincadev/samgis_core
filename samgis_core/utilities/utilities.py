@@ -1,15 +1,15 @@
 """Various utilities (logger, time benchmark, args dump, numerical and stats info)"""
+
 import numpy as np
 from numpy import ndarray
 
-from samgis_core import app_logger
 from samgis_core.utilities.serialize import serialize
 
 
 def _prepare_base64_input(sb):
     if isinstance(sb, str):
         # If there's any unicode here, an exception will be thrown and the function will return false
-        return bytes(sb, 'ascii')
+        return bytes(sb, "ascii")
     elif isinstance(sb, bytes):
         return sb
     raise ValueError("Argument must be string or bytes")
@@ -97,13 +97,7 @@ def hash_calculate(arr_or_path, is_file: bool, read_mode: str = "rb") -> str | b
         variable_to_hash = json.dumps(serialized, sort_keys=True).encode("utf-8")
         hash_fn = sha256(variable_to_hash)
     elif isinstance(arr_or_path, str):
-        try:
-            hash_fn = sha256(arr_or_path)
-        except TypeError:
-            app_logger.warning(
-                f"TypeError, re-try encoding arg:{arr_or_path},type:{type(arr_or_path)}."
-            )
-            hash_fn = sha256(arr_or_path.encode("utf-8"))
+        hash_fn = sha256(arr_or_path.encode("utf-8"))
     elif isinstance(arr_or_path, bytes):
         hash_fn = sha256(arr_or_path)
     else:
@@ -113,7 +107,9 @@ def hash_calculate(arr_or_path, is_file: bool, read_mode: str = "rb") -> str | b
     return b64encode(hash_fn.digest())
 
 
-def normalize_array(arr: ndarray, new_h: int | float = 255., type_normalization: str = "int") -> ndarray:
+def normalize_array(
+    arr: ndarray, new_h: int | float = 255.0, type_normalization: str = "int"
+) -> ndarray:
     """
     Normalize numpy array between 0 and 'new_h' value. Default dtype of output array is int
 

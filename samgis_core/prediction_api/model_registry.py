@@ -1,7 +1,9 @@
 """SAM2 ONNX model variant definitions and download helpers."""
+
 import hashlib
 import json
 from pathlib import Path
+from typing import TypedDict
 
 
 DEFAULT_MODELS_DIR = Path.home() / ".samgis" / "models"
@@ -50,17 +52,24 @@ _SHA256: dict[str, dict[str, str]] = {
 CHECKSUMS_COMMIT: str = _CHECKSUMS_RAW.get("_commit", "")
 
 
-def _build_variant(name: str, precision: str, files: dict, size_mb: int) -> dict:
+class ModelInfo(TypedDict):
+    label: str
+    size_mb: int
+    files: dict[str, str]
+    urls: dict[str, str]
+    sha256: dict[str, str]
+
+
+def _build_variant(
+    name: str, precision: str, files: dict[str, str], size_mb: int
+) -> ModelInfo:
     hf_folder = _HF_FOLDERS[name]
     folder_hashes = _SHA256.get(hf_folder, {})
     return {
         "label": f"SAM 2.1 {name.replace('_', ' ').title()} ({precision}, ~{size_mb} MB)",
         "size_mb": size_mb,
         "files": files,
-        "urls": {
-            remote: f"{_HF_BASE}/{hf_folder}/{remote}"
-            for remote in files
-        },
+        "urls": {remote: f"{_HF_BASE}/{hf_folder}/{remote}" for remote in files},
         "sha256": {
             local: folder_hashes[remote]
             for remote, local in files.items()
@@ -69,13 +78,19 @@ def _build_variant(name: str, precision: str, files: dict, size_mb: int) -> dict
     }
 
 
-MODELS = {}
+MODELS: dict[str, ModelInfo] = {}
 for _v in _VARIANTS:
     MODELS[f"sam2.1_hiera_{_v}_uint8"] = _build_variant(
-        _v, "uint8", _UINT8_FILES, _SIZE_UINT8_MB[_v],
+        _v,
+        "uint8",
+        _UINT8_FILES,
+        _SIZE_UINT8_MB[_v],
     )
     MODELS[f"sam2.1_hiera_{_v}_fp32"] = _build_variant(
-        _v, "fp32", _FP32_FILES, _SIZE_FP32_MB[_v],
+        _v,
+        "fp32",
+        _FP32_FILES,
+        _SIZE_FP32_MB[_v],
     )
 
 

@@ -1,18 +1,26 @@
 import structlog.stdlib
+from matplotlib.axes import Axes
+from matplotlib.figure import Figure
 from numpy import ndarray
 from matplotlib import pyplot as plt
 
 from samgis_core.utilities.type_hints import ListStr, MatplotlibBackend
 
-FigAxes = tuple[plt.Figure, plt.Axes]
+FigAxes = tuple[Figure, Axes]
 
 
 logger = structlog.stdlib.get_logger(__file__)
 
 
 def helper_imshow_output_expected(
-        img_list: list[ndarray], titles_list: ListStr, cmap: str = "gist_rainbow", plot_size: int = 5,
-        show=False, debug: bool = False, close_after: float = 0.0) -> FigAxes:
+    img_list: list[ndarray],
+    titles_list: ListStr,
+    cmap: str = "gist_rainbow",
+    plot_size: int = 5,
+    show=False,
+    debug: bool = False,
+    close_after: float = 0.0,
+) -> FigAxes:
     """
     Simple way to display a list of images with their titles, color map.
     Should work also in an automate environments, like tests (use a `close_after` argument > 0)
@@ -33,10 +41,10 @@ def helper_imshow_output_expected(
     n_img = len(img_list)
     n_titles = len(titles_list)
     if n_titles != n_img:
-        raise ValueError(f"wrong number of titles ({n_titles}) vs number of img ({n_img})")
-    fig, ax = plt.subplot_mosaic([
-        titles_list
-    ], figsize=(n_img * plot_size, plot_size))
+        raise ValueError(
+            f"wrong number of titles ({n_titles}) vs number of img ({n_img})"
+        )
+    fig, ax = plt.subplot_mosaic([titles_list], figsize=(n_img * plot_size, plot_size))  # type: ignore[arg-type]
 
     for title, img in zip(titles_list, img_list):
         ax[title].imshow(img, cmap=cmap)
@@ -53,8 +61,18 @@ def helper_imshow_output_expected(
 
 
 def imshow_raster(
-        raster, title, cmap: str = "gist_rainbow", interpolation: str = None, alpha=None, transform=None, plot_size=5,
-        show=False, debug: bool = False, close_after: float = 0.0, backend: MatplotlibBackend = None) -> FigAxes:
+    raster,
+    title,
+    cmap: str = "gist_rainbow",
+    interpolation: str | None = None,
+    alpha=None,
+    transform=None,
+    plot_size=5,
+    show=False,
+    debug: bool = False,
+    close_after: float = 0.0,
+    backend: MatplotlibBackend | None = None,
+) -> FigAxes:
     """
     Displays raster images lists/arrays with titles, legend, alpha transparency, figure sizes
     and geographic transformations, if not none (leveraging rasterio.plot)
@@ -76,18 +94,27 @@ def imshow_raster(
         tuple of matplotlib Figure, Axes
 
     """
-    from rasterio import plot
+    from rasterio import plot  # type: ignore[import-untyped]
 
     if not backend:
-        backend = plt.get_backend()
+        backend = MatplotlibBackend(plt.get_backend())
         plt.rcParams["backend"] = backend
     logger.info(f"use {backend} as matplotlib backend...")
 
     fig, ax = plt.subplots(figsize=(plot_size, plot_size))
     raster_ax = raster[0] if transform is not None else raster
-    image_hidden = ax.imshow(raster_ax, cmap=cmap, interpolation=interpolation, alpha=alpha)
+    image_hidden = ax.imshow(
+        raster_ax, cmap=cmap, interpolation=interpolation, alpha=alpha
+    )
     if transform is not None:
-        plot.show(raster, transform=transform, ax=ax, cmap=cmap, interpolation=interpolation, alpha=alpha)
+        plot.show(
+            raster,
+            transform=transform,
+            ax=ax,
+            cmap=cmap,
+            interpolation=interpolation,
+            alpha=alpha,
+        )
     fig.colorbar(image_hidden, ax=ax)
     ax.set_title(title)
     if show:

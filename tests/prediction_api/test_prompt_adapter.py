@@ -7,24 +7,33 @@ from hypothesis import strategies as st
 from samgis_core.prediction_api.prompt_adapter import prompt_to_sam2_inputs
 
 _finite_float = st.floats(
-    min_value=-1e6, max_value=1e6, allow_nan=False, allow_infinity=False,
+    min_value=-1e6,
+    max_value=1e6,
+    allow_nan=False,
+    allow_infinity=False,
 )
-_point_entry = st.fixed_dictionaries({
-    "type": st.just("point"),
-    "data": st.lists(_finite_float, min_size=2, max_size=2),
-    "label": st.sampled_from([0, 1]),
-})
-_rect_entry = st.fixed_dictionaries({
-    "type": st.just("rectangle"),
-    "data": st.lists(_finite_float, min_size=4, max_size=4),
-    "label": st.just(0),
-})
+_point_entry = st.fixed_dictionaries(
+    {
+        "type": st.just("point"),
+        "data": st.lists(_finite_float, min_size=2, max_size=2),
+        "label": st.sampled_from([0, 1]),
+    }
+)
+_rect_entry = st.fixed_dictionaries(
+    {
+        "type": st.just("rectangle"),
+        "data": st.lists(_finite_float, min_size=4, max_size=4),
+        "label": st.just(0),
+    }
+)
 
 
 class TestPromptToSam2Inputs(unittest.TestCase):
     def test_single_foreground_point(self):
         prompt = [{"type": "point", "data": [100, 200], "label": 1}]
         coords, labels, box = prompt_to_sam2_inputs(prompt)
+        assert coords is not None
+        assert labels is not None
         np.testing.assert_array_equal(coords, [[100, 200]])
         np.testing.assert_array_equal(labels, [1])
         self.assertIsNone(box)
@@ -34,6 +43,8 @@ class TestPromptToSam2Inputs(unittest.TestCase):
     def test_single_background_point(self):
         prompt = [{"type": "point", "data": [50, 75], "label": 0}]
         coords, labels, box = prompt_to_sam2_inputs(prompt)
+        assert coords is not None
+        assert labels is not None
         np.testing.assert_array_equal(coords, [[50, 75]])
         np.testing.assert_array_equal(labels, [0])
         self.assertIsNone(box)
@@ -54,6 +65,7 @@ class TestPromptToSam2Inputs(unittest.TestCase):
         coords, labels, box = prompt_to_sam2_inputs(prompt)
         self.assertIsNone(coords)
         self.assertIsNone(labels)
+        assert box is not None
         np.testing.assert_array_equal(box, [10, 20, 100, 200])
         self.assertEqual(box.dtype, np.float32)
 
@@ -90,12 +102,14 @@ class TestPromptToSam2Inputs(unittest.TestCase):
     def test_float_coordinates(self):
         prompt = [{"type": "point", "data": [10.5, 20.7], "label": 1}]
         coords, labels, box = prompt_to_sam2_inputs(prompt)
+        assert coords is not None
         np.testing.assert_array_almost_equal(coords, [[10.5, 20.7]])
-
 
     @given(points=st.lists(_point_entry, min_size=1, max_size=10))
     def test_n_points_shapes_match(self, points):
         coords, labels, box = prompt_to_sam2_inputs(points)
+        assert coords is not None
+        assert labels is not None
         n = len(points)
         self.assertEqual(coords.shape, (n, 2))
         self.assertEqual(labels.shape, (n,))
@@ -108,6 +122,7 @@ class TestPromptToSam2Inputs(unittest.TestCase):
         coords, labels, box = prompt_to_sam2_inputs([rect])
         self.assertIsNone(coords)
         self.assertIsNone(labels)
+        assert box is not None
         self.assertEqual(box.shape, (4,))
         self.assertEqual(box.dtype, np.float32)
 
@@ -117,9 +132,9 @@ class TestPromptToSam2Inputs(unittest.TestCase):
     )
     def test_points_plus_one_rect_all_present(self, points, rect):
         coords, labels, box = prompt_to_sam2_inputs(points + [rect])
-        self.assertIsNotNone(coords)
-        self.assertIsNotNone(labels)
-        self.assertIsNotNone(box)
+        assert coords is not None
+        assert labels is not None
+        assert box is not None
         self.assertEqual(coords.shape[0], len(points))
         self.assertEqual(box.shape, (4,))
 

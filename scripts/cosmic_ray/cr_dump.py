@@ -8,9 +8,9 @@ Usage:
 import json
 import sys
 
-import attrs
+import attrs  # type: ignore[import-untyped]
 
-from cosmic_ray.work_db import WorkDB, use_db
+from cosmic_ray.work_db import WorkDB, use_db  # type: ignore[import-untyped]
 
 
 def _item_to_dict(work_item):
@@ -23,7 +23,9 @@ def _item_to_dict(work_item):
 def _result_to_dict(result):
     d = attrs.asdict(result)
     d["worker_outcome"] = d["worker_outcome"].value
-    d["test_outcome"] = d["test_outcome"].value if d["test_outcome"] is not None else None
+    d["test_outcome"] = (
+        d["test_outcome"].value if d["test_outcome"] is not None else None
+    )
     return d
 
 

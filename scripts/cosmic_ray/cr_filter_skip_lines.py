@@ -15,7 +15,7 @@ import sys
 from functools import lru_cache
 from pathlib import Path
 
-from cosmic_ray.work_db import WorkDB, WorkResult, WorkerOutcome, use_db
+from cosmic_ray.work_db import WorkDB, WorkResult, WorkerOutcome, use_db  # type: ignore[import-untyped]
 
 SKIP_LINE_PATTERNS = [
     re.compile(r"\blogging\.\w+\s*\("),

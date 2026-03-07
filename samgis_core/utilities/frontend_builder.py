@@ -28,7 +28,9 @@ def assert_envs(envs_list: ListStr) -> None:
     """
     for current_env in envs_list:
         if not current_env:
-            raise EnvironmentError(f"error on assertion for current_env: {current_env}.")
+            raise EnvironmentError(
+                f"error on assertion for current_env: {current_env}."
+            )
         # try:
         #     assert current_env is not None and current_env != ""
         # except AssertionError as aex:
@@ -55,7 +57,13 @@ def read_std_out_err(std_out_err: str, output_type: str, command: ListStr) -> No
     app_logger.info("########")
 
 
-def run_command(commands_list: ListStr, capture_output: bool = True, text: bool = True, check: bool = True, env: Mapping[str, str] | None = None) -> None:
+def run_command(
+    commands_list: ListStr,
+    capture_output: bool = True,
+    text: bool = True,
+    check: bool = True,
+    env: Mapping[str, str] | None = None,
+) -> None:
     """
     Run a system command and capture its output.
     See https://docs.python.org/3.11/library/subprocess.html#subprocess.run for more details
@@ -78,7 +86,7 @@ def run_command(commands_list: ListStr, capture_output: bool = True, text: bool 
             capture_output=capture_output,
             text=text,
             check=check,
-            env=env
+            env=env,
         )
         read_std_out_err(output_content_home.stdout, "stdout", commands_list)
         read_std_out_err(output_content_home.stderr, "stderr", commands_list)
@@ -88,13 +96,13 @@ def run_command(commands_list: ListStr, capture_output: bool = True, text: bool 
 
 
 def build_frontend(
-        project_root_folder: str | Path,
-        input_css_path: str | Path,
-        output_dist_folder: Path = root_folder / "static" / "dist",
-        index_page_filename: str = "index.html",
-        output_css_filename: str = "output.css",
-        force_build: bool = False,
-    ) -> bool:
+    project_root_folder: str | Path,
+    input_css_path: str | Path,
+    output_dist_folder: Path = root_folder / "static" / "dist",
+    index_page_filename: str = "index.html",
+    output_css_filename: str = "output.css",
+    force_build: bool = False,
+) -> bool:
     """
     Build a static [Vue js](https://vuejs.org/), [tailwindcss](https://tailwindcss.com/) frontend.
     If force_build is False, the function also check if index_page_filename and output_css_filename already exists:
@@ -112,21 +120,24 @@ def build_frontend(
         state of the build (True in case of build completed, False in case of build skipped)
 
     """
-    assert_envs([
-        str(project_root_folder),
-        str(input_css_path)
-    ])
+    assert_envs([str(project_root_folder), str(input_css_path)])
     project_root_folder = Path(project_root_folder)
     index_html_pathfile = Path(output_dist_folder) / index_page_filename
     output_css_pathfile = Path(output_dist_folder) / output_css_filename
-    if not force_build and output_css_pathfile.is_file() and index_html_pathfile.is_file():
+    if (
+        not force_build
+        and output_css_pathfile.is_file()
+        and index_html_pathfile.is_file()
+    ):
         app_logger.info("frontend ok, build_frontend not necessary...")
         return False
 
     # install deps
     os.chdir(project_root_folder / "static")
     current_folder = os.getcwd()
-    app_logger.info(f"current_folder:{current_folder}, check for node path, version and install pnpm...")
+    app_logger.info(
+        f"current_folder:{current_folder}, check for node path, version and install pnpm..."
+    )
     run_command(["which", "node"])
     run_command(["node", "--version"])
     run_command(["corepack", "use", "pnpm@latest"])
@@ -136,8 +147,8 @@ def build_frontend(
     # build frontend dist and assert for its correct build
     output_css = str(output_css_pathfile)
     output_index_html = str(output_dist_folder / index_page_filename)
-    output_dist_folder = str(output_dist_folder)
-    app_logger.info(f"pnpm: build '{output_dist_folder}'...")
+    output_dist_folder_str = str(output_dist_folder)
+    app_logger.info(f"pnpm: build '{output_dist_folder_str}'...")
     run_command(["pnpm", "build"])
     app_logger.info(f"pnpm: ls -l {output_index_html}:")
     run_command(["ls", "-l", output_index_html])
@@ -168,7 +179,7 @@ def get_installed_node():
         logging.warning(f"node_dir_env: {type(node_dir_env)}, {node_dir_env} #")
         if node_dir_env is None or node_dir_env == "":
             raise ValueError("NODE_DIR_PARENT/NODE_DIR env variable not found.")
-        node_dir_parent = Path(os.getenv("NODE_DIR_PARENT"))
+        node_dir_parent = Path(node_dir_env)
         app_logger.error(f"try with '{node_dir_parent}' ...")
         if not (node_dir_parent.exists() and node_dir_parent.is_dir()):
             raise FileNotFoundError("node_dir_parent not found")
@@ -200,8 +211,8 @@ def get_path_with_node_dir():
     return path
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     build_frontend(
         project_root_folder=Path(env_project_root_folder),
-        input_css_path=Path(env_input_css_path)
+        input_css_path=Path(env_input_css_path or ""),
     )
