@@ -24,6 +24,7 @@ def _make_predictor(mock_onnx_predictor):
         if "samgis_core.prediction_api.sam2_adapter" in sys.modules:
             del sys.modules["samgis_core.prediction_api.sam2_adapter"]
         from samgis_core.prediction_api.sam2_adapter import Sam2OnnxPredictor
+
         return Sam2OnnxPredictor(model_dir="/fake/dir")
 
 
@@ -43,11 +44,14 @@ class TestSam2OnnxPredictor(unittest.TestCase):
 
     def test_predict_returns_masks_and_ious(self):
         mock_pred = MagicMock()
-        fake_masks = np.array([
-            [[0.0, 1.0], [1.0, 0.0]],
-            [[1.0, 1.0], [0.0, 0.0]],
-            [[0.0, 0.0], [1.0, 1.0]],
-        ], dtype=np.float32)
+        fake_masks = np.array(
+            [
+                [[0.0, 1.0], [1.0, 0.0]],
+                [[1.0, 1.0], [0.0, 0.0]],
+                [[0.0, 0.0], [1.0, 1.0]],
+            ],
+            dtype=np.float32,
+        )
         fake_ious = np.array([0.3, 0.9, 0.5], dtype=np.float32)
         fake_low_res = np.zeros((3, 4, 4), dtype=np.float32)
         mock_pred.predict.return_value = (fake_masks, fake_ious, fake_low_res)

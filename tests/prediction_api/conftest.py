@@ -1,4 +1,5 @@
 """Fixtures for prediction_api integration tests."""
+
 from pathlib import Path
 
 import numpy as np

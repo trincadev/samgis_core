@@ -1,4 +1,5 @@
 """Domain ports (ABCs) for geo operations."""
+
 from abc import ABC, abstractmethod
 from numpy import ndarray
 

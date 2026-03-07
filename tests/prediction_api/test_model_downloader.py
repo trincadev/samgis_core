@@ -1,7 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch, call
+from unittest.mock import patch
 
 from hypothesis import given
 from hypothesis import strategies as st
@@ -20,6 +20,7 @@ class TestDownloadModel(unittest.TestCase):
 
     def _call(self, variant=DEFAULT_MODEL, **kwargs):
         from samgis_core.prediction_api.model_downloader import download_model
+
         return download_model(variant, **kwargs)
 
     @patch("samgis_core.prediction_api.model_downloader.urllib.request.urlretrieve")
@@ -68,8 +69,12 @@ class TestDownloadModel(unittest.TestCase):
                 expected_url = model_info["urls"][remote]
                 expected_path = str(target / local)
                 # Find the call with this URL
-                matching = [c for c in mock_retrieve.call_args_list if c[0][0] == expected_url]
-                self.assertEqual(len(matching), 1, f"Expected one call for {expected_url}")
+                matching = [
+                    c for c in mock_retrieve.call_args_list if c[0][0] == expected_url
+                ]
+                self.assertEqual(
+                    len(matching), 1, f"Expected one call for {expected_url}"
+                )
                 self.assertEqual(matching[0][0][1], expected_path)
 
     @patch("samgis_core.prediction_api.model_downloader.urllib.request.urlretrieve")
@@ -77,7 +82,10 @@ class TestDownloadModel(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             target = Path(td) / "model"
             progress = []
-            self._call(target_dir=target, on_progress=lambda pct, msg: progress.append((pct, msg)))
+            self._call(
+                target_dir=target,
+                on_progress=lambda pct, msg: progress.append((pct, msg)),
+            )
             self.assertTrue(progress)
             self.assertEqual(progress[-1][0], 100)
 
@@ -89,7 +97,10 @@ class TestDownloadModel(unittest.TestCase):
             for local_name in MODELS[DEFAULT_MODEL]["files"].values():
                 (target / local_name).write_text("fake")
             progress = []
-            self._call(target_dir=target, on_progress=lambda pct, msg: progress.append((pct, msg)))
+            self._call(
+                target_dir=target,
+                on_progress=lambda pct, msg: progress.append((pct, msg)),
+            )
             # All files skipped, final message is "Done"
             non_final = [(pct, msg) for pct, msg in progress if msg and pct < 100]
             self.assertTrue(all("Skipped" in msg for _, msg in non_final))
@@ -149,7 +160,7 @@ class TestDownloadModel(unittest.TestCase):
 
         def fake_retrieve(url, path, reporthook):
             reporthook(0, 1024, -1)  # unknown total
-            reporthook(1, 1024, 0)   # zero total
+            reporthook(1, 1024, 0)  # zero total
 
         mock_retrieve.side_effect = fake_retrieve
         with tempfile.TemporaryDirectory() as td:

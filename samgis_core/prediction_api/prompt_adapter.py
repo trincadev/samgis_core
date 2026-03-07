@@ -1,4 +1,5 @@
 """Translate samgis ListDict prompts to sam2_onnx predict() inputs."""
+
 import numpy as np
 
 from samgis_core.utilities.type_hints import ListDict

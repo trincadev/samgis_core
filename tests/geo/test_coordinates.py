@@ -73,7 +73,9 @@ def test_get_point_latlng_to_pixel_coordinates_zoom_10():
     assert result.y == int(projection.y * scale)
 
 
-@pytest.mark.parametrize("region", ["europe", "north_america", "south_america", "oceania"])
+@pytest.mark.parametrize(
+    "region", ["europe", "north_america", "south_america", "oceania"]
+)
 def test_get_latlng_to_pixel_coordinates_fixture(region):
     fixture_path = TEST_EVENTS_FOLDER / "get_latlng_to_pixel_coordinates.json"
     with open(fixture_path) as f:
@@ -92,7 +94,7 @@ def test_get_latlng_to_pixel_coordinates_fixture(region):
         latlng_origin_sw=latlng_origin_sw,
         latlng_current_point=latlng_current_point,
         zoom=input_data["zoom"],
-        k=input_data["k"]
+        k=input_data["k"],
     )
 
     assert result.x == expected["x"]
@@ -116,7 +118,7 @@ def test_get_latlng_to_pixel_coordinates_negative_coords():
         latlng_origin_sw=latlng_origin_sw,
         latlng_current_point=latlng_current_point,
         zoom=input_data["zoom"],
-        k=input_data["k"]
+        k=input_data["k"],
     )
 
     assert isinstance(result, ImagePixelCoordinates)
@@ -133,8 +135,9 @@ def test_from4326_to3857_origin():
 def test_from4326_to3857_known_coords():
     x, y = _from4326_to3857(lat=45, lon=90)
     from math import radians, log, tan
+
     expected_x = radians(90) * EARTH_EQUATORIAL_RADIUS
-    expected_y = log(tan(radians(45 + 45/2))) * EARTH_EQUATORIAL_RADIUS
+    expected_y = log(tan(radians(45 + 45 / 2))) * EARTH_EQUATORIAL_RADIUS
     assert x == pytest.approx(expected_x, rel=1e-5)
     assert y == pytest.approx(expected_y, rel=1e-5)
 
@@ -156,7 +159,7 @@ def test_deg2num_nonzero_lat_lon():
     from math import asinh, radians, tan, pi
 
     lat, lon, zoom = 45.0, 90.0, 2
-    n = 2 ** zoom
+    n = 2**zoom
     expected_x = (lon + 180) / 360 * n
     expected_y = (1 - asinh(tan(radians(lat))) / pi) * n / 2
     x, y = _deg2num(lat=lat, lon=lon, zoom=zoom)
@@ -169,7 +172,7 @@ def test_deg2num_negative_lat_lon():
     from math import asinh, radians, tan, pi
 
     lat, lon, zoom = -30.0, -60.0, 3
-    n = 2 ** zoom
+    n = 2**zoom
     expected_x = (lon + 180) / 360 * n
     expected_y = (1 - asinh(tan(radians(lat))) / pi) * n / 2
     x, y = _deg2num(lat=lat, lon=lon, zoom=zoom)

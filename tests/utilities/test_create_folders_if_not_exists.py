@@ -13,15 +13,11 @@ from samgis_core.utilities import create_folders_if_not_exists
 
 tmp = tempfile.gettempdir()
 folders_map = {f"folder_{n}": str(Path(tmp) / uuid.uuid4().hex) for n in range(3)}
-env_dict = {
-    "FOLDERS_MAP": json.dumps(folders_map),
-    **folders_map
-}
+env_dict = {"FOLDERS_MAP": json.dumps(folders_map), **folders_map}
 
 
 class TestCreateFoldersIfNotExists(unittest.TestCase):
     def test_stats_pathname(self):
-
         with tempfile.TemporaryDirectory() as tmp_dir:
             if not create_folders_if_not_exists.stats_pathname(tmp_dir):
                 raise FileNotFoundError(f"temp folder not found: {tmp_dir}!")
@@ -47,7 +43,9 @@ class TestCreateFoldersIfNotExists(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp_dir:
             file_path = Path(tmp_dir) / "blockerfile"
             file_path.touch()
-            create_folders_if_not_exists.create_folder_if_not_exists(file_path, force_cleanup=True)
+            create_folders_if_not_exists.create_folder_if_not_exists(
+                file_path, force_cleanup=True
+            )
             self.assertTrue(file_path.is_dir())
 
     def test_nonempty_dir_no_force(self):
@@ -64,7 +62,9 @@ class TestCreateFoldersIfNotExists(unittest.TestCase):
             target = Path(tmp_dir) / "mydir"
             target.mkdir()
             (target / "somefile.txt").touch()
-            create_folders_if_not_exists.create_folder_if_not_exists(target, force_cleanup=True)
+            create_folders_if_not_exists.create_folder_if_not_exists(
+                target, force_cleanup=True
+            )
             self.assertTrue(target.is_dir())
             self.assertEqual(list(target.iterdir()), [])
 
@@ -74,7 +74,9 @@ class TestCreateFoldersIfNotExists(unittest.TestCase):
             try:
                 shutil.rmtree(folder_path)
             except Exception as ex:
-                logging.error(f"error on removing folder {folder_name} => {folder_path}: {ex}.")
+                logging.error(
+                    f"error on removing folder {folder_name} => {folder_path}: {ex}."
+                )
                 raise ex
 
     @mock.patch.dict(os.environ, env_dict)
@@ -84,7 +86,9 @@ class TestCreateFoldersIfNotExists(unittest.TestCase):
             try:
                 shutil.rmtree(folder_path)
             except Exception as ex:
-                logging.error(f"error on removing folder {folder_name} => {folder_path}: {ex}.")
+                logging.error(
+                    f"error on removing folder {folder_name} => {folder_path}: {ex}."
+                )
                 raise ex
 
     @mock.patch.dict(os.environ, {"FOLDERS_MAP": ""})
@@ -94,5 +98,5 @@ class TestCreateFoldersIfNotExists(unittest.TestCase):
                 create_folders_if_not_exists.folders_creation(ignore_errors=False)
             except TypeError as json_type_error:
                 msg = str(json_type_error)
-                self.assertEqual(msg, 'Expecting value: line 1 column 1 (char 0)')
+                self.assertEqual(msg, "Expecting value: line 1 column 1 (char 0)")
                 raise json_type_error

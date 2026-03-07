@@ -1,4 +1,5 @@
 """Hypothesis profiles: 50 examples locally, 200 in CI."""
+
 from hypothesis import HealthCheck, settings
 
 settings.register_profile("default", max_examples=50)

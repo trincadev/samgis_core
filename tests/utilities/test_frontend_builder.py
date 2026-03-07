@@ -14,7 +14,7 @@ static_css_path = str(static_folder / "src" / "input.css")
 home = os.getenv("HOME")
 tmp = Path(tempfile.gettempdir())
 nvm_dir_mocked = tmp / ".nvm"
-node_dir_parent_mocked = nvm_dir_mocked /"versions" / "node"
+node_dir_parent_mocked = nvm_dir_mocked / "versions" / "node"
 node_dir_mocked = node_dir_parent_mocked / "v22.12.0"
 node_dir_mocked_bin = node_dir_mocked / "bin"
 
@@ -27,7 +27,7 @@ class TestGetNodeDirFolder(unittest.TestCase):
         node_dir_mocked_bin.rmdir()
         node_dir_mocked.rmdir()
         node_dir_parent_mocked.rmdir()
-        (nvm_dir_mocked /"versions").rmdir()
+        (nvm_dir_mocked / "versions").rmdir()
         nvm_dir_mocked.rmdir()
 
     @mock.patch.dict(os.environ, {"NODE_DIR": str(node_dir_mocked)})
@@ -35,14 +35,20 @@ class TestGetNodeDirFolder(unittest.TestCase):
         node_dir = frontend_builder.get_installed_node()
         app_logger.info(f"node_dir with NODE_DIR:{node_dir}.")
         if str(node_dir) != str(node_dir_mocked_bin):
-            raise ValueError(f"wrong node folders: get_installed_node '{node_dir}' vs mocked '{node_dir_mocked_bin}' #")
+            raise ValueError(
+                f"wrong node folders: get_installed_node '{node_dir}' vs mocked '{node_dir_mocked_bin}' #"
+            )
 
-    @mock.patch.dict(os.environ, {"NODE_DIR_PARENT": str(node_dir_parent_mocked), "NODE_DIR": ""})
+    @mock.patch.dict(
+        os.environ, {"NODE_DIR_PARENT": str(node_dir_parent_mocked), "NODE_DIR": ""}
+    )
     def test_get_installed_node_dir_parent_ok(self):
         node_dir = frontend_builder.get_installed_node()
         app_logger.info(f"node_dir with NODE_DIR_PARENT:{node_dir}.")
         if str(node_dir) != str(node_dir_mocked_bin):
-            raise ValueError(f"wrong node folders: get_installed_node '{node_dir}' vs mocked '{node_dir_mocked_bin}' #")
+            raise ValueError(
+                f"wrong node folders: get_installed_node '{node_dir}' vs mocked '{node_dir_mocked_bin}' #"
+            )
 
     @mock.patch.dict(os.environ, {"NODE_DIR_PARENT": "", "NODE_DIR": ""})
     def test_get_installed_node_no_env(self):
@@ -51,8 +57,11 @@ class TestGetNodeDirFolder(unittest.TestCase):
                 frontend_builder.get_installed_node()
             except ValueError as ve:
                 if "NODE_DIR_PARENT/NODE_DIR env variable not found." not in str(ve):
-                    raise AssertionError("ValueError exception hasn't the right message!")
+                    raise AssertionError(
+                        "ValueError exception hasn't the right message!"
+                    )
                 raise ve
+
 
 class TestGetPathWithNodeDir(unittest.TestCase):
     def setUp(self):
@@ -62,7 +71,7 @@ class TestGetPathWithNodeDir(unittest.TestCase):
         node_dir_mocked_bin.rmdir()
         node_dir_mocked.rmdir()
         node_dir_parent_mocked.rmdir()
-        (nvm_dir_mocked /"versions").rmdir()
+        (nvm_dir_mocked / "versions").rmdir()
         nvm_dir_mocked.rmdir()
 
     @mock.patch.dict(os.environ, {"PATH": "", "NODE_DIR": str(node_dir_mocked)})
@@ -75,14 +84,21 @@ class TestGetPathWithNodeDir(unittest.TestCase):
     def test_get_path_with_node_dir_path_no_node(self):
         path = frontend_builder.get_path_with_node_dir()
         if f"{node_dir_mocked_bin}:/bin:" != path:
-            raise ValueError(f"wrong folders: {node_dir_mocked_bin}:/bin: not in {path} #")
+            raise ValueError(
+                f"wrong folders: {node_dir_mocked_bin}:/bin: not in {path} #"
+            )
 
-    @mock.patch.dict(os.environ, {"PATH": f"{node_dir_mocked_bin}:/bin:", "NODE_DIR": str(node_dir_mocked)})
+    @mock.patch.dict(
+        os.environ,
+        {"PATH": f"{node_dir_mocked_bin}:/bin:", "NODE_DIR": str(node_dir_mocked)},
+    )
     def test_get_path_with_node_dir_path_no_node__node_dir_mocked_bin_bin(self):
         path = frontend_builder.get_path_with_node_dir()
         app_logger.info(f"PATH '{path}'.")
         if f"{node_dir_mocked_bin}:/bin:" != path:
-            raise ValueError(f"wrong folders: {node_dir_mocked_bin}:/bin: not in {path} #")
+            raise ValueError(
+                f"wrong folders: {node_dir_mocked_bin}:/bin: not in {path} #"
+            )
 
 
 class TestFrontendBuilder(unittest.TestCase):
@@ -91,14 +107,16 @@ class TestFrontendBuilder(unittest.TestCase):
 
         static_dist_folder = static_folder / "dist"
         if not frontend_builder.build_frontend(
-                project_root_folder=TEST_ROOT_FOLDER,
-                input_css_path=static_css_path,
-                output_dist_folder=static_dist_folder,
-                force_build=True
-            ):
+            project_root_folder=TEST_ROOT_FOLDER,
+            input_css_path=static_css_path,
+            output_dist_folder=static_dist_folder,
+            force_build=True,
+        ):
             raise ValueError("Frontend build failed/1")
         if not static_dist_folder.is_dir():
-            raise FileNotFoundError(f"static_dist_folder folder not found: {static_dist_folder} #")
+            raise FileNotFoundError(
+                f"static_dist_folder folder not found: {static_dist_folder} #"
+            )
         index_html = static_dist_folder / "index.html"
         output_css = static_dist_folder / "output.css"
         if not index_html.is_file():
@@ -107,26 +125,28 @@ class TestFrontendBuilder(unittest.TestCase):
             raise ValueError(f"missing file: {output_css} #")
         with open(index_html, "r") as html_src:
             html_body = html_src.read()
-            if not ("html" in html_body and "head" in html_body and "body" in html_body):
+            if not (
+                "html" in html_body and "head" in html_body and "body" in html_body
+            ):
                 raise ValueError("Wrong frontend build: index html malfolded!")
         if output_css.stat().st_size < 1:
             raise IOError("empty output_css file")
         if frontend_builder.build_frontend(
-                project_root_folder=TEST_ROOT_FOLDER,
-                input_css_path=static_css_path,
-                output_dist_folder=static_dist_folder
-            ):
+            project_root_folder=TEST_ROOT_FOLDER,
+            input_css_path=static_css_path,
+            output_dist_folder=static_dist_folder,
+        ):
             raise ValueError("wrong frontend build/2")
         if frontend_builder.build_frontend(
-                project_root_folder=TEST_ROOT_FOLDER,
-                input_css_path=static_css_path,
-                output_dist_folder=static_dist_folder,
-                force_build=False
-            ):
+            project_root_folder=TEST_ROOT_FOLDER,
+            input_css_path=static_css_path,
+            output_dist_folder=static_dist_folder,
+            force_build=False,
+        ):
             raise ValueError("wrong frontend build/3")
         shutil.rmtree(static_dist_folder, ignore_errors=False)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()
     print("all ok!")

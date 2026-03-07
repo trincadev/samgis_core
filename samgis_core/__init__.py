@@ -1,4 +1,5 @@
 """Get machine learning predictions from geodata raster images"""
+
 import os
 from pathlib import Path
 

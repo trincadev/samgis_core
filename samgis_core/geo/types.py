@@ -1,4 +1,5 @@
 """Shared geo types for samgis domain."""
+
 from typing import NamedTuple
 
 

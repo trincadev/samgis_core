@@ -1,4 +1,5 @@
 """Download SAM2 ONNX model weights from HuggingFace."""
+
 import urllib.request
 from collections.abc import Callable
 from pathlib import Path
@@ -52,7 +53,9 @@ def download_model(
         url = model_info["urls"][remote]
         app_logger.info("downloading", url=url, target=str(target_path))
         if on_progress:
-            on_progress(idx * 100 // total, f"Downloading {local} ({idx + 1}/{total})...")
+            on_progress(
+                idx * 100 // total, f"Downloading {local} ({idx + 1}/{total})..."
+            )
 
         def _reporthook(block_num, block_size, total_size, _idx=idx):
             if total_size > 0:
@@ -71,7 +74,9 @@ def download_model(
     failures = verify_download(variant)
     if failures:
         msg = f"SHA-256 mismatch for: {', '.join(failures)}"
-        app_logger.error("checksum verification failed", variant=variant, files=failures)
+        app_logger.error(
+            "checksum verification failed", variant=variant, files=failures
+        )
         raise OSError(msg)
 
     if on_progress:

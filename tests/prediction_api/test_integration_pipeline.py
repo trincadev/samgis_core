@@ -3,6 +3,7 @@
 Requires real ONNX models in sam2_models/. Skipped automatically when absent.
 Run with: python -m pytest -m integration
 """
+
 import unittest
 
 import numpy as np

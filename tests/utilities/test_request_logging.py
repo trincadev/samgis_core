@@ -1,4 +1,5 @@
 """Verify request-scoped logging flows through sam2_onnx stdlib loggers."""
+
 import io
 import json
 import logging
@@ -55,7 +56,9 @@ class TestRequestLoggingIntegration(unittest.TestCase):
 
     def _last_json_line(self) -> dict:
         self._handler.flush()
-        lines = [l for l in self._buf.getvalue().strip().split("\n") if l.strip()]
+        lines = [
+            line for line in self._buf.getvalue().strip().split("\n") if line.strip()
+        ]
         return json.loads(lines[-1])
 
     def test_stdlib_logger_carries_request_id(self):
