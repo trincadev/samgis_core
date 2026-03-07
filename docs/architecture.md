@@ -7,16 +7,20 @@ external dependencies (ONNX runtime, sam2_onnx, rasterio, etc.). Source code
 never imports from adapters; adapters import from ports.
 
 ```
-┌─────────────────────────────────────────────┐
-│  domain                                     │
-│  ├── prediction_api/ports.py  PredictorPort │
-│  ├── geo/ports.py             VectorizerPort│
-│  └── geo/types.py             value objects │
-│                                             │
-│  adapters (depend on domain, not vice-versa)│
-│  ├── prediction_api/sam2_adapter.py         │
-│  └── prediction_api/prompt_adapter.py       │
-└─────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────┐
+│  domain                                              │
+│  ├── prediction_api/ports.py  PredictorPort          │
+│  ├── geo/ports.py             VectorizerPort         │
+│  └── geo/types.py             value objects          │
+│                                                      │
+│  adapters (depend on domain, not vice-versa)         │
+│  ├── prediction_api/sam2_adapter.py                  │
+│  └── prediction_api/prompt_adapter.py                │
+│                                                      │
+│  infrastructure                                      │
+│  ├── prediction_api/model_registry.py  8 variants    │
+│  └── prediction_api/model_downloader.py  HF download │
+└──────────────────────────────────────────────────────┘
 ```
 
 ## Package layout
@@ -33,6 +37,8 @@ never imports from adapters; adapters import from ports.
 | `ports.py` | `PredictorPort` ABC — `set_image()` / `predict()` |
 | `sam2_adapter.py` | `Sam2OnnxPredictor` — implements port via `sam2_onnx` |
 | `prompt_adapter.py` | `prompt_to_sam2_inputs()` — ListDict → sam2_onnx arrays |
+| `model_registry.py` | `MODELS` dict (8 variants), `get_model_dir`, `is_model_downloaded`, `verify_download` |
+| `model_downloader.py` | `download_model()` with progress callback + SHA-256 verification |
 
 ### samgis_core/geo/
 | Module | Purpose |
@@ -75,10 +81,18 @@ Returns:
 sam2_onnx (external)
     └── Sam2OnnxPredictor (sam2_adapter.py)
             └── PredictorPort (ports.py)
-                    └── samgis_core consumers (samgis-be, samgis-web)
+                    └── samgis_core consumers (samgis-be, samgis-web, QGIS plugin)
 
 prompt_to_sam2_inputs (prompt_adapter.py)
     └── used by Sam2OnnxPredictor
+
+model_registry.py (MODELS, get_model_dir, verify_download)
+    └── used by model_downloader.py
+    └── checksums.json (SHA-256 hashes from HF)
+
+model_downloader.py (download_model)
+    └── urllib.request.urlretrieve from HuggingFace
+    └── verify_download() post-download SHA-256 check
 
 request_context.py (bind_request_id / clear_request_context)
     └── binds request_id to structlog contextvars
@@ -100,6 +114,8 @@ Hypothesis property-based tests verify structural invariants over randomized inp
 | `coordinates` | Mercator x monotonic in longitude, pixel coords non-negative, EPSG:3857 anti-symmetry |
 | `utilities` | Base64 encode/decode roundtrip, normalize\_array output range [0, new\_h] |
 | `serialize` | Primitive idempotence, ndarray → list with values preserved |
+| `model_registry` | All variants downloadable, get\_model\_dir roundtrip, size\_mb bounds |
+| `model_downloader` | All variant keys accepted |
 
 Hypothesis profiles: 50 examples (default), 200 (CI via `HYPOTHESIS_PROFILE=ci`).
 Configuration in `tests/conftest.py`.
