@@ -2,6 +2,7 @@
 
 import urllib.request
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 
 from samgis_core import app_logger
@@ -11,6 +12,24 @@ from samgis_core.prediction_api.model_registry import (
     get_model_dir,
     verify_download,
 )
+
+
+def _report_progress(
+    block_num: int,
+    block_size: int,
+    total_size: int,
+    *,
+    file_idx: int,
+    file_count: int,
+    on_progress: Callable[[int, str], None],
+) -> None:
+    """urlretrieve reporthook that translates per-file progress to overall %."""
+    if total_size > 0:
+        file_pct = min(block_num * block_size * 100 // total_size, 100)
+    else:
+        file_pct = 0
+    overall = (file_idx * 100 + file_pct) // file_count
+    on_progress(min(overall, 99), "")
 
 
 def download_model(
@@ -57,16 +76,17 @@ def download_model(
                 idx * 100 // total, f"Downloading {local} ({idx + 1}/{total})..."
             )
 
-        def _reporthook(block_num, block_size, total_size, _idx=idx):
-            if total_size > 0:
-                file_pct = min(block_num * block_size * 100 // total_size, 100)
-            else:
-                file_pct = 0
-            overall = (_idx * 100 + file_pct) // total
-            if on_progress:
-                on_progress(min(overall, 99), "")
-
-        urllib.request.urlretrieve(url, str(target_path), _reporthook)
+        hook = (
+            partial(
+                _report_progress,
+                file_idx=idx,
+                file_count=total,
+                on_progress=on_progress,
+            )
+            if on_progress
+            else None
+        )
+        urllib.request.urlretrieve(url, str(target_path), hook)
 
     if on_progress:
         on_progress(100, "Verifying checksums...")
