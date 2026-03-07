@@ -27,6 +27,9 @@ optional = true
 [tool.poetry.group.dev.dependencies]
 pyright = ">=1.1.400"
 ruff = "^0.15.5"
+pip-audit = "^2.10.0"
+deptry = "^0.24.0"
+typos = "^1.44.0"
 
 [tool.poetry.group.onnxruntime]
 optional = true
@@ -51,6 +54,10 @@ markers = [
     "integration: requires real ONNX models (sam2_models/)",
     "slow: takes >5s",
 ]
+
+[tool.deptry]
+extend_exclude = ["scripts"]
+per_rule_ignores = {DEP003 = ["matplotlib", "attrs"], DEP004 = ["rasterio", "cosmic_ray"]}
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]

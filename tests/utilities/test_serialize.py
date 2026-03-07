@@ -128,9 +128,9 @@ class TestSerialize(unittest.TestCase):
             },
         )
 
-        serialized_dict_wiht_none = serialize(test_dict_list_dict, include_none=True)
+        serialized_dict_with_none = serialize(test_dict_list_dict, include_none=True)
         self.assertDictEqual(
-            serialized_dict_wiht_none,
+            serialized_dict_with_none,
             {
                 "type": "FeatureCollection",
                 "name": "volcanoes",
