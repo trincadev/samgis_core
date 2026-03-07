@@ -125,6 +125,8 @@ def normalize_array(
     arr = arr.astype(float)
     arr_max = np.nanmax(arr)
     arr_min = np.nanmin(arr)
+    if arr_max == arr_min:
+        return np.zeros_like(arr, dtype=int if type_normalization == "int" else float)
     scaled_arr = (arr - arr_min) / (arr_max - arr_min)
     multiplied_arr = scaled_arr * new_h
     return multiplied_arr.astype(int) if type_normalization == "int" else multiplied_arr

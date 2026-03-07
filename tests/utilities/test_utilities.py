@@ -1,7 +1,7 @@
 import unittest
 
 import numpy as np
-from hypothesis import assume, given
+from hypothesis import given
 from hypothesis import strategies as st
 from hypothesis.extra.numpy import array_shapes, arrays
 
@@ -152,6 +152,46 @@ class TestUtilities(unittest.TestCase):
         encoded = base64_encode(s).decode("utf-8")
         self.assertEqual(base64_decode(encoded), s)
 
+    def test_normalize_array_constant_int(self):
+        """Constant array (all same value) → all-zeros output with int dtype."""
+        from samgis_core.utilities.utilities import normalize_array
+
+        arr = np.full((3, 4), 7.0)
+        result = normalize_array(arr, type_normalization="int")
+        self.assertEqual(result.shape, arr.shape)
+        self.assertTrue(np.issubdtype(result.dtype, np.integer))
+        np.testing.assert_array_equal(result, np.zeros((3, 4), dtype=int))
+
+    def test_normalize_array_constant_float(self):
+        """Constant array (all same value) → all-zeros output with float dtype."""
+        from samgis_core.utilities.utilities import normalize_array
+
+        arr = np.full((2, 5), -3.14)
+        result = normalize_array(arr, type_normalization="float")
+        self.assertEqual(result.shape, arr.shape)
+        self.assertTrue(np.issubdtype(result.dtype, np.floating))
+        np.testing.assert_array_equal(result, np.zeros((2, 5), dtype=float))
+
+    def test_normalize_array_all_nan_returns_nan(self):
+        """All-NaN array → NaN-filled float output with a RuntimeWarning.
+
+        np.nanmax/nanmin return nan (not ValueError) for all-NaN input.
+        nan == nan is False, so the constant-array guard does not trigger,
+        and the division nan/nan propagates NaN through the whole array.
+        """
+        import warnings
+        from samgis_core.utilities.utilities import normalize_array
+
+        arr = np.full((3, 3), np.nan)
+        with warnings.catch_warnings(record=True) as w:
+            warnings.simplefilter("always")
+            result = normalize_array(arr, type_normalization="float")
+        self.assertEqual(result.shape, arr.shape)
+        self.assertTrue(np.all(np.isnan(result)))
+        self.assertTrue(
+            any(issubclass(warning.category, RuntimeWarning) for warning in w)
+        )
+
     @given(
         arr=arrays(
             dtype=np.float64,
@@ -164,7 +204,10 @@ class TestUtilities(unittest.TestCase):
     def test_normalize_array_range(self, arr):
         from samgis_core.utilities.utilities import normalize_array
 
-        assume(arr.max() > arr.min())
         result = normalize_array(arr, new_h=255.0, type_normalization="float")
-        np.testing.assert_allclose(result.min(), 0.0, atol=1e-6)
-        np.testing.assert_allclose(result.max(), 255.0, atol=1e-6)
+        if arr.max() == arr.min():
+            # Constant array → all zeros
+            np.testing.assert_array_equal(result, np.zeros_like(arr, dtype=float))
+        else:
+            np.testing.assert_allclose(result.min(), 0.0, atol=1e-6)
+            np.testing.assert_allclose(result.max(), 255.0, atol=1e-6)
