@@ -37,6 +37,14 @@ class TestPlotImages(unittest.TestCase):
                 hash_output, b"YRrEKeLZNTqxxHdzrEFpASiFQPhngRetOtDeu1D5Z8I="
             )
 
+    def test_helper_imshow_mismatched_lengths(self):
+        with self.assertRaises(ValueError) as ctx:
+            plot_images.helper_imshow_output_expected(
+                img_list=[np.zeros((10, 10, 3)), np.zeros((10, 10, 3))],
+                titles_list=["only_one"],
+            )
+        self.assertIn("wrong number of titles", str(ctx.exception))
+
     def test_imshow_raster(self):
         """supported matplotlib backend to set in plt.rcParams["backend"]:
         [

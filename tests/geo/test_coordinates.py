@@ -1,5 +1,4 @@
 # TODO: add input validation tests once coordinates.py validates lat/lng bounds (see geo module roadmap)
-# TODO: add exception tests for _get_latlng2pixel_projection, _get_point_latlng_to_pixel_coordinates
 import json
 import pytest
 from hypothesis import assume, given
@@ -18,6 +17,16 @@ from tests import TEST_EVENTS_FOLDER
 
 _mercator_lat = st.floats(min_value=-85, max_value=85, allow_nan=False)
 _mercator_lng = st.floats(min_value=-180, max_value=180, allow_nan=False)
+
+
+def test_get_latlng2pixel_projection_invalid_input():
+    with pytest.raises(TypeError):
+        _get_latlng2pixel_projection(LatLng(lat=None, lng=0.0))  # type: ignore[arg-type]
+
+
+def test_get_point_latlng_to_pixel_coordinates_invalid_input():
+    with pytest.raises(TypeError):
+        _get_point_latlng_to_pixel_coordinates(LatLng(lat=None, lng=0.0), zoom=10)  # type: ignore[arg-type]
 
 
 def test_get_latlng2pixel_projection_europe():

@@ -1,4 +1,7 @@
+import base64
+import hashlib
 import unittest
+from pathlib import Path
 
 import numpy as np
 from hypothesis import given
@@ -6,6 +9,8 @@ from hypothesis import strategies as st
 from hypothesis.extra.numpy import array_shapes, arrays
 
 from tests.prediction_api import helper_assertions
+
+_REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 
 
 class TestUtilities(unittest.TestCase):
@@ -191,6 +196,40 @@ class TestUtilities(unittest.TestCase):
         self.assertTrue(
             any(issubclass(warning.category, RuntimeWarning) for warning in w)
         )
+
+    def test_hash_calculate_real_file(self):
+        from samgis_core.utilities.utilities import hash_calculate
+
+        path = _REPO_ROOT / "samgis_core" / "__init__.py"
+        result = hash_calculate(str(path), is_file=True)
+        with open(path, "rb") as f:
+            expected = base64.b64encode(hashlib.sha256(f.read()).digest())
+        self.assertEqual(result, expected)
+
+    def test_hash_calculate_file_not_found(self):
+        from samgis_core.utilities.utilities import hash_calculate
+
+        path = _REPO_ROOT / "samgis_core" / "nonexistent.py"
+        with self.assertRaises(FileNotFoundError):
+            hash_calculate(str(path), is_file=True)
+
+    def test_hash_calculate_unsupported_type(self):
+        from samgis_core.utilities.utilities import hash_calculate
+
+        with self.assertRaises(ValueError) as ctx:
+            hash_calculate(42, is_file=False)  # type: ignore[arg-type]
+        self.assertIn("not yet handled", str(ctx.exception))
+
+    def test_hash_calculate_file_text_mode(self):
+        from samgis_core.utilities.utilities import hash_calculate
+
+        path = _REPO_ROOT / "samgis_core" / "__init__.py"
+        result = hash_calculate(str(path), is_file=True, read_mode="r")
+        with open(path, "r") as f:
+            expected = base64.b64encode(
+                hashlib.sha256(f.read().encode("utf-8")).digest()
+            )
+        self.assertEqual(result, expected)
 
     @given(
         arr=arrays(

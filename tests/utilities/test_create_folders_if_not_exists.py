@@ -91,6 +91,21 @@ class TestCreateFoldersIfNotExists(unittest.TestCase):
                 )
                 raise ex
 
+    def test_folders_creation_env_mismatch(self):
+        created_folder = "/tmp/test_xyz_123"
+        mismatch_env = {
+            "FOLDERS_MAP": '{"TEST_VAR": "/tmp/test_xyz_123"}',
+            "TEST_VAR": "/tmp/some_other_path",
+        }
+        try:
+            with mock.patch.dict(os.environ, mismatch_env):
+                with self.assertRaises(IOError) as ctx:
+                    create_folders_if_not_exists.folders_creation()
+            self.assertIn("wrong folder path", str(ctx.exception))
+        finally:
+            if Path(created_folder).exists():
+                shutil.rmtree(created_folder)
+
     @mock.patch.dict(os.environ, {"FOLDERS_MAP": ""})
     def test_create_folder_if_not_exists_json_decode_error(self):
         with self.assertRaises(TypeError):
