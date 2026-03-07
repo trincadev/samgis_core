@@ -16,13 +16,18 @@
 | 5 | weak-crypto | MEDIUM | tests/utilities/test_create_folders_if_not_exists.py | 30 | `random.random()` → `uuid.uuid4().hex` |
 | 6 | Convention | tests/utilities/test_session_logger.py | 52 | `raise ve` → bare `raise` |
 
+## Resolved (2026-03-07)
+
+| # | Rule | Severity | File | Line | Fix |
+|---|------|----------|------|------|-----|
+| 7 | python:S3776 | CRITICAL | samgis_core/prediction_api/model_downloader.py | 16 | Extracted `_report_progress` to module level (19→12). Commit `2c1dbaf` |
+| 8 | python:S125 | MAJOR | samgis_core/utilities/frontend_builder.py | 34 | Deleted commented-out assertion block. Commit `7314d47` |
+| 9 | python:S125 | MAJOR | samgis_core/utilities/frontend_builder.py | 178 | Deleted commented-out assertion. Commit `7314d47` |
+
 ## Open (2026-03-07)
 
 | # | Rule | Severity | File | Line | Status |
 |---|------|----------|------|------|--------|
-| 7 | python:S3776 | CRITICAL | samgis_core/prediction_api/model_downloader.py | 16 | Cognitive complexity 19 > 15. Extract `_reporthook` + checksum block |
-| 8 | python:S125 | MAJOR | samgis_core/utilities/frontend_builder.py | 34 | Commented-out code. Remove |
-| 9 | python:S125 | MAJOR | samgis_core/utilities/frontend_builder.py | 178 | Commented-out code. Remove |
 | 10 | python:S1244 | MAJOR | tests/geo/test_types.py | 7,12,13 | Float equality. Accepted: exact construction values, not computed |
 
 ### Security hotspot
