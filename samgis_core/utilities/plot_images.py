@@ -1,3 +1,7 @@
+# TODO: check for official matplotlib type stubs (matplotlib-stubs or inline types).
+# As of matplotlib 3.10, stubs are incomplete — many pyplot/axes methods have
+# partially unknown signatures in pyright. Re-evaluate when matplotlib ships
+# PEP 561 inline types or a maintained stubs package reaches full coverage.
 import structlog.stdlib
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure

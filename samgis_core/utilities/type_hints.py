@@ -7,7 +7,7 @@ from numpy import ndarray
 
 
 ListStr = list[str]
-ListDict = list[dict]
+ListDict = list[dict[str, Any]]
 
 TupleInt = tuple[int, ...]
 TupleInt2 = NewType("TupleInt2", tuple[int, int])
