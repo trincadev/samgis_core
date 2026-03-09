@@ -4,6 +4,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import pytest
+
 from samgis_core import app_logger
 from samgis_core.utilities import frontend_builder
 from tests import TEST_ROOT_FOLDER
@@ -101,6 +103,7 @@ class TestGetPathWithNodeDir(unittest.TestCase):
             )
 
 
+@pytest.mark.integration
 class TestFrontendBuilder(unittest.TestCase):
     def test_frontend_builder(self):
         import shutil
