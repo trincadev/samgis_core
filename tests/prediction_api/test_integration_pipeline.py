@@ -1,7 +1,7 @@
 """End-to-end integration tests for the SAM2 ONNX prediction pipeline.
 
-Requires real ONNX models in sam2_models/. Skipped automatically when absent.
-Run with: python -m pytest -m integration
+Requires real ONNX models (auto-downloaded from HF, or in ~/.samgis/models/).
+Skipped automatically when unavailable. Run with: python -m pytest -m integration
 """
 
 import unittest

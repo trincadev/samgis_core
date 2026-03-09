@@ -5,15 +5,44 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-_SAM2_MODELS = Path(__file__).resolve().parents[2] / "sam2_models"
+from samgis_core.prediction_api.model_registry import (
+    DEFAULT_MODEL,
+    get_model_dir,
+    is_model_downloaded,
+)
+
+# Legacy fallback: local symlink used before model_downloader existed.
+_SAM2_MODELS_LEGACY = Path(__file__).resolve().parents[2] / "sam2_models"
+
+
+def _ensure_model() -> Path:
+    """Return model directory, downloading if needed. Raises Skip if unavailable."""
+    # 1. Check default location (~/.samgis/models/<variant>)
+    if is_model_downloaded():
+        return get_model_dir()
+
+    # 2. Attempt download
+    download_err: Exception | None = None
+    try:
+        from samgis_core.prediction_api.model_downloader import download_model
+
+        return download_model()
+    except Exception as exc:  # noqa: BLE001
+        download_err = exc
+
+    # 3. Legacy symlink fallback
+    if _SAM2_MODELS_LEGACY.exists():
+        return _SAM2_MODELS_LEGACY
+
+    pytest.skip(
+        f"Model {DEFAULT_MODEL} not available and download failed: '{download_err}'"
+    )
 
 
 @pytest.fixture(scope="module")
 def model_dir():
-    """Resolve sam2_models/ symlink; skip if missing."""
-    if not _SAM2_MODELS.exists():
-        pytest.skip("sam2_models/ not found — skipping integration tests")
-    return str(_SAM2_MODELS)
+    """Resolve model directory: default location → download → legacy symlink."""
+    return str(_ensure_model())
 
 
 @pytest.fixture(scope="module")
