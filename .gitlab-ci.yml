@@ -64,9 +64,7 @@ test:
     - python3 -m pip install --break-system-packages -U poetry
     - poetry install --with test --with onnxruntime --no-root
     - git lfs install --force
-    - git submodule update --init --recursive
     - git lfs pull --include="*"
-    - git -C sam-quantized lfs pull --include="*"
   script:
     - poetry run python -m pytest --cov=samgis_core --cov-report=term-missing
   cache:

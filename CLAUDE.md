@@ -56,7 +56,7 @@ tests/
 # For normal development, install all dependencies including test and onnxruntime
 poetry install --with test --with onnxruntime
 
-# ML models must be available at machine_learning_models/ (symlink to sam-quantized/)
+# ML models are resolved via model_registry (default: ~/.samgis/models/)
 ```
 
 ## Testing
@@ -91,7 +91,7 @@ Output goes to `cosmic_ray_output/<module_slug>/`. Config: `cosmic-ray.toml` (wh
 
 ## Key Configuration
 
-- `MODEL_FOLDER` env var: path to ONNX model files (default: `./machine_learning_models/`)
+- `MODEL_FOLDER` env var: path to ONNX model files (default: `~/.samgis/models/` via model_registry)
 - `LOG_LEVEL` env var: logging level (default: `INFO`)
 - `LOG_JSON_FORMAT` env var: set `true` for JSON structured logs
 
@@ -99,7 +99,7 @@ Output goes to `cosmic_ray_output/<module_slug>/`. Config: `cosmic-ray.toml` (wh
 
 GitLab CI pipeline (`.gitlab-ci.yml`) with 3 stages:
 - **build**: `python3 -m build` — auto on tags, manual on branches
-- **test**: `pytest --cov` — auto on tags, manual on branches. Installs Node.js (needed by `frontend_builder` tests), poetry deps, and pulls LFS submodules (`sam-quantized/`)
+- **test**: `pytest --cov` — auto on tags, manual on branches. Installs Node.js (needed by `frontend_builder` tests), poetry deps. Integration tests auto-download models from HF.
 - **publish**: OIDC Trusted Publishing to PyPI (auto on tags) and TestPyPI (manual on default branch)
 
 CI env vars: `NODE_DIR=/usr` (set in test job), `NODE_MAJOR=24`.
