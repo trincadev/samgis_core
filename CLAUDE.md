@@ -15,7 +15,7 @@ This file provides guidance to Claude Code when working with this repository.
 
 ```
 samgis_core/
-├── __init__.py                             # Logging setup, PROJECT_ROOT_FOLDER, MODEL_FOLDER
+├── __init__.py                             # Logging setup (structlog + dotenv)
 ├── __version__.py                          # Dynamic version from package metadata
 ├── prediction_api/
 │   ├── ports.py                            # PredictorPort ABC (set_image/predict)
@@ -28,7 +28,7 @@ samgis_core/
 │   ├── types.py                            # LatLng, ImagePixelCoordinates, AffineTransform
 │   └── coordinates.py                      # latlng↔pixel conversion, CRS helpers
 └── utilities/
-    ├── type_hints.py                       # Custom types, StrEnum, TypedDicts
+    ├── type_hints.py                       # Custom types (ListStr, ListDict), MatplotlibBackend StrEnum
     ├── serialize.py                        # Recursive object/ndarray/bytes serialization
     ├── utilities.py                        # Base64, hashing, array operations
     ├── create_folders_if_not_exists.py     # Safe folder creation
@@ -91,7 +91,7 @@ Output goes to `cosmic_ray_output/<module_slug>/`. Config: `cosmic-ray.toml` (wh
 
 ## Key Configuration
 
-- `MODEL_FOLDER` env var: path to ONNX model files (default: `~/.samgis/models/` via model_registry)
+- Model paths resolved via `model_registry.get_model_dir()` (default: `~/.samgis/models/<variant>/`)
 - `LOG_LEVEL` env var: logging level (default: `INFO`)
 - `LOG_JSON_FORMAT` env var: set `true` for JSON structured logs
 
