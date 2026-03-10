@@ -115,9 +115,11 @@ def _sha256_file(path: Path, chunk_size: int = 1 << 20) -> str:
     return h.hexdigest()
 
 
-def verify_download(variant: str = DEFAULT_MODEL) -> list[str]:
+def verify_download(
+    variant: str = DEFAULT_MODEL, model_dir: Path | None = None
+) -> list[str]:
     """Verify SHA-256 of downloaded files. Returns list of failed filenames (empty = OK)."""
-    model_dir = get_model_dir(variant)
+    model_dir = model_dir or get_model_dir(variant)
     expected: dict[str, str] = MODELS[variant]["sha256"]
     failures: list[str] = []
     for local_name, expected_hash in expected.items():

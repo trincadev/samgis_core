@@ -91,7 +91,7 @@ def download_model(
     if on_progress:
         on_progress(100, "Verifying checksums...")
 
-    failures = verify_download(variant)
+    failures = verify_download(variant, model_dir=model_dir)
     if failures:
         msg = f"SHA-256 mismatch for: {', '.join(failures)}"
         app_logger.error(
