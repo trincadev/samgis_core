@@ -1,4 +1,3 @@
-import logging
 import os
 import subprocess
 from pathlib import Path
@@ -87,7 +86,7 @@ def run_command(
         read_std_out_err(output_content_home.stderr, "stderr", commands_list)
     except Exception as ex:
         app_logger.error(f"ex:{ex}.")
-        raise ex
+        raise
 
 
 def build_frontend(
@@ -156,7 +155,7 @@ def build_frontend(
     return True
 
 
-def get_installed_node():
+def get_installed_node() -> Path:
     """
     Get the installed node bin folder given the environment variables:
     - NODE_DIR (current node installed), without the bin subfolder
@@ -170,8 +169,8 @@ def get_installed_node():
     if not (node_dir and Path(node_dir).exists() and Path(node_dir).is_dir()):
         app_logger.error(f"node_dir:{node_dir} not found.")
         node_dir_env = os.getenv("NODE_DIR_PARENT")
-        logging.warning(f"node_dir_env: {type(node_dir_env)}, {node_dir_env} #")
-        if node_dir_env is None or node_dir_env == "":
+        app_logger.warning(f"node_dir_env: {type(node_dir_env)}, {node_dir_env}")
+        if not node_dir_env:
             raise ValueError("NODE_DIR_PARENT/NODE_DIR env variable not found.")
         node_dir_parent = Path(node_dir_env)
         app_logger.error(f"try with '{node_dir_parent}' ...")
@@ -179,7 +178,7 @@ def get_installed_node():
             raise FileNotFoundError("node_dir_parent not found")
         list_node_folders = [f.path for f in os.scandir(node_dir_parent) if f.is_dir()]
         list_node_folders.sort()
-        if not isinstance(list_node_folders, list) or len(list_node_folders) < 1:
+        if len(list_node_folders) < 1:
             raise FileNotFoundError("no node folders found.")
         node_dir = list_node_folders.pop()
     node_dir_bin = Path(node_dir) / "bin"
@@ -188,7 +187,7 @@ def get_installed_node():
     return node_dir_bin
 
 
-def get_path_with_node_dir():
+def get_path_with_node_dir() -> str:
     """
     Get the PATH environment variable with the node bin folder.
 
