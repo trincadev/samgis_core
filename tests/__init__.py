@@ -1,6 +1,8 @@
-from samgis_core import PROJECT_ROOT_FOLDER, app_logger
+from pathlib import Path
 
-TEST_ROOT_FOLDER = PROJECT_ROOT_FOLDER / "tests"
+from samgis_core import app_logger
+
+TEST_ROOT_FOLDER = Path(__file__).resolve().parent
 TEST_EVENTS_FOLDER = TEST_ROOT_FOLDER / "events"
 LOCAL_URL_TILE = "http://localhost:8000/lambda_handler/{z}/{x}/{y}.png"
 
