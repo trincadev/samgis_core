@@ -1,31 +1,11 @@
 """custom type hints"""
 
-from enum import Enum
-from typing import Any, TypedDict, NewType
-
-from numpy import ndarray
+from enum import StrEnum
+from typing import Any
 
 
 ListStr = list[str]
 ListDict = list[dict[str, Any]]
-
-TupleInt = tuple[int, ...]
-TupleInt2 = NewType("TupleInt2", tuple[int, int])
-
-TupleNdarrayInt = tuple[ndarray, int]
-TupleNdarrayFloat = tuple[ndarray, float]
-TupleFloat = tuple[float, ...]
-TupleFloatAny = tuple[float, Any]
-
-
-class StrEnum(str, Enum):
-    pass
-
-
-class EmbeddingImage(TypedDict):
-    image_embedding: ndarray
-    original_size: TupleInt
-    transform_matrix: ndarray
 
 
 class MatplotlibBackend(StrEnum):
@@ -53,6 +33,3 @@ class MatplotlibBackend(StrEnum):
     ps = "ps"
     svg = "svg"
     template = "template"
-
-
-EmbeddingDict = dict[str, EmbeddingImage]
