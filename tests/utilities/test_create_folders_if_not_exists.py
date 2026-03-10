@@ -53,7 +53,7 @@ class TestCreateFoldersIfNotExists(unittest.TestCase):
             target = Path(tmp_dir) / "mydir"
             target.mkdir()
             (target / "somefile.txt").touch()
-            with self.assertRaises(OSError) as ctx:
+            with self.assertRaises(FileExistsError) as ctx:
                 create_folders_if_not_exists.create_folder_if_not_exists(target)
             self.assertIn("non-empty directory", str(ctx.exception))
 
@@ -106,12 +106,17 @@ class TestCreateFoldersIfNotExists(unittest.TestCase):
             if Path(created_folder).exists():
                 shutil.rmtree(created_folder)
 
+    def test_folders_creation_skips_existing_nonempty_dir(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            target = Path(tmp_dir) / "existing"
+            target.mkdir()
+            (target / "somefile.txt").touch()
+            fmap = {"EXISTING": str(target)}
+            create_folders_if_not_exists.folders_creation(fmap)
+            self.assertTrue(target.is_dir())
+            self.assertIn("somefile.txt", [p.name for p in target.iterdir()])
+
     @mock.patch.dict(os.environ, {"FOLDERS_MAP": ""})
     def test_create_folder_if_not_exists_json_decode_error(self):
-        with self.assertRaises(TypeError):
-            try:
-                create_folders_if_not_exists.folders_creation(ignore_errors=False)
-            except TypeError as json_type_error:
-                msg = str(json_type_error)
-                self.assertEqual(msg, "Expecting value: line 1 column 1 (char 0)")
-                raise json_type_error
+        with self.assertRaises(json.JSONDecodeError):
+            create_folders_if_not_exists.folders_creation()
