@@ -19,7 +19,7 @@ def serialize(obj: Any, include_none: bool = False) -> Any:
     return _serialize(obj, include_none)
 
 
-def _serialize(obj: Any, include_none: bool):
+def _serialize(obj: Any, include_none: bool) -> Any:
     from numpy import (
         ndarray as np_ndarray,
         floating as np_floating,
@@ -27,7 +27,6 @@ def _serialize(obj: Any, include_none: bool):
     )
 
     primitive = (int, float, str, bool)
-    # print(type(obj))
     try:
         if obj is None:
             return None

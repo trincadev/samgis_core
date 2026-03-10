@@ -26,7 +26,7 @@ def drop_color_message_key(_, __, event_dict: EventDict) -> EventDict:
     return event_dict
 
 
-def setup_logging(json_logs: bool = False, log_level: str = "INFO"):
+def setup_logging(json_logs: bool = False, log_level: str = "INFO") -> None:
     """Enhance the configuration of structlog.
     Needed for correlation id injection with fastapi middleware in samgis-web.
     After the use of logging_middleware() in samgis_web.web.middlewares, add also the CorrelationIdMiddleware from
@@ -73,9 +73,6 @@ def setup_logging(json_logs: bool = False, log_level: str = "INFO"):
         # We rename the `event` key to `message` only in JSON logs, as Datadog looks for the
         # `message` key but the pretty ConsoleRenderer looks for `event`
         shared_processors.append(rename_event_key)
-        # Format the exception only for JSON logs, as we want to pretty-print them when
-        # using the ConsoleRenderer
-        shared_processors.append(structlog.processors.format_exc_info)
 
     structlog.configure(
         processors=shared_processors

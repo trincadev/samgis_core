@@ -1,12 +1,15 @@
 """Various utilities (logger, time benchmark, args dump, numerical and stats info)"""
 
+from pathlib import Path
+from typing import Any
+
 import numpy as np
 from numpy import ndarray
 
 from samgis_core.utilities.serialize import serialize
 
 
-def _prepare_base64_input(sb):
+def _prepare_base64_input(sb: str | bytes) -> bytes:
     if isinstance(sb, str):
         # If there's any unicode here, an exception will be thrown and the function will return false
         return bytes(sb, "ascii")
@@ -15,7 +18,7 @@ def _prepare_base64_input(sb):
     raise ValueError("Argument must be string or bytes")
 
 
-def _is_base64(sb: str | bytes):
+def _is_base64(sb: str | bytes) -> bool:
     import base64
 
     try:
@@ -26,7 +29,7 @@ def _is_base64(sb: str | bytes):
         return False
 
 
-def base64_decode(s):
+def base64_decode(s: str | bytes) -> str | bytes:
     """
     Decode base64 strings
 
@@ -60,7 +63,11 @@ def base64_encode(sb: str | bytes) -> bytes:
     return base64.b64encode(sb_bytes)
 
 
-def hash_calculate(arr_or_path, is_file: bool, read_mode: str = "rb") -> str | bytes:
+def hash_calculate(
+    arr_or_path: ndarray | dict[str, Any] | str | bytes | Path,
+    is_file: bool,
+    read_mode: str = "rb",
+) -> bytes:
     """
     Return computed hash from input variable (typically a numpy array).
 
@@ -77,8 +84,10 @@ def hash_calculate(arr_or_path, is_file: bool, read_mode: str = "rb") -> str | b
     from numpy import ndarray as np_ndarray
 
     if is_file:
-        from pathlib import Path
-
+        if not isinstance(arr_or_path, (str, Path)):
+            raise TypeError(
+                f"arr_or_path must be str or Path when is_file=True, got {type(arr_or_path)}"
+            )
         resolved = Path(arr_or_path).resolve()
         allowed_root = Path(__file__).resolve().parent.parent
         if not resolved.is_relative_to(allowed_root):

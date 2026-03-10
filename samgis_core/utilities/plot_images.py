@@ -13,7 +13,7 @@ from samgis_core.utilities.type_hints import ListStr, MatplotlibBackend
 FigAxes = tuple[Figure, Axes]
 
 
-logger = structlog.stdlib.get_logger(__file__)
+logger = structlog.stdlib.get_logger(__name__)
 
 
 def helper_imshow_output_expected(
@@ -21,7 +21,7 @@ def helper_imshow_output_expected(
     titles_list: ListStr,
     cmap: str = "gist_rainbow",
     plot_size: int = 5,
-    show=False,
+    show: bool = False,
     debug: bool = False,
     close_after: float = 0.0,
 ) -> FigAxes:
@@ -65,14 +65,14 @@ def helper_imshow_output_expected(
 
 
 def imshow_raster(
-    raster,
-    title,
+    raster: ndarray,
+    title: str,
     cmap: str = "gist_rainbow",
     interpolation: str | None = None,
-    alpha=None,
-    transform=None,
-    plot_size=5,
-    show=False,
+    alpha: float | None = None,
+    transform: object | None = None,
+    plot_size: int = 5,
+    show: bool = False,
     debug: bool = False,
     close_after: float = 0.0,
     backend: MatplotlibBackend | None = None,
