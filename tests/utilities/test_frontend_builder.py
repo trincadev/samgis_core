@@ -103,6 +103,49 @@ class TestGetPathWithNodeDir(unittest.TestCase):
             )
 
 
+class TestGetInstalledNodeEdgeCases(unittest.TestCase):
+    """T06, T07: Error paths for get_installed_node."""
+
+    def test_empty_node_dir_parent_raises(self):
+        """T06: NODE_DIR_PARENT exists but has no subdirs."""
+        with tempfile.TemporaryDirectory() as empty_parent:
+            with mock.patch.dict(
+                os.environ, {"NODE_DIR": "", "NODE_DIR_PARENT": empty_parent}
+            ):
+                with self.assertRaises(FileNotFoundError) as ctx:
+                    frontend_builder.get_installed_node()
+                self.assertIn("no node folders found", str(ctx.exception))
+
+    def test_node_dir_without_bin_raises(self):
+        """T07: NODE_DIR exists but has no bin/ subdir."""
+        with tempfile.TemporaryDirectory() as node_dir_no_bin:
+            with mock.patch.dict(os.environ, {"NODE_DIR": node_dir_no_bin}):
+                with self.assertRaises(FileNotFoundError) as ctx:
+                    frontend_builder.get_installed_node()
+                self.assertIn("node's bin not found", str(ctx.exception))
+
+
+class TestRunCommandError(unittest.TestCase):
+    """T08: run_command CalledProcessError propagation."""
+
+    def test_failing_command_raises(self):
+        import subprocess
+
+        with self.assertRaises(subprocess.CalledProcessError):
+            frontend_builder.run_command(["false"])
+
+
+class TestAssertEnvs(unittest.TestCase):
+    """T09: assert_envs with empty string."""
+
+    def test_empty_string_raises(self):
+        with self.assertRaises(EnvironmentError):
+            frontend_builder.assert_envs(["valid_value", ""])
+
+    def test_all_valid_passes(self):
+        frontend_builder.assert_envs(["a", "b", "c"])
+
+
 @pytest.mark.integration
 class TestFrontendBuilder(unittest.TestCase):
     def test_frontend_builder(self):

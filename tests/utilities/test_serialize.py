@@ -252,3 +252,23 @@ class TestSerialize(unittest.TestCase):
         result = serialize(arr)
         self.assertIsInstance(result, list)
         np.testing.assert_allclose(np.array(result), arr, rtol=1e-5)
+
+    def test_serialize_none_returns_none(self):
+        """T12: Top-level None input returns None."""
+        self.assertIsNone(serialize(None))
+
+    def test_serialize_error_fallback(self):
+        """T13: Object whose serialization fails returns string representation."""
+
+        class Broken:
+            @property
+            def __dict__(self):  # type: ignore[override]  # intentional: testing error fallback
+                raise RuntimeError("broken __dict__")
+
+            def __str__(self):
+                return "BrokenObj"
+
+        result = serialize(Broken())
+        self.assertIsInstance(result, str)
+        self.assertIn("object_name:", result)
+        self.assertIn("object_type_str:", result)

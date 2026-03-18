@@ -120,3 +120,31 @@ class TestCreateFoldersIfNotExists(unittest.TestCase):
     def test_create_folder_if_not_exists_json_decode_error(self):
         with self.assertRaises(json.JSONDecodeError):
             create_folders_if_not_exists.folders_creation()
+
+    def test_symlink_at_path_no_force_raises(self):
+        """T10: Symlink at target path without force_cleanup raises OSError."""
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            target = Path(tmp_dir) / "mylink"
+            os.symlink("/tmp", target)
+            with self.assertRaises(OSError) as ctx:
+                create_folders_if_not_exists.create_folder_if_not_exists(target)
+            self.assertIn("file exists at folder path", str(ctx.exception))
+
+    def test_symlink_at_path_force_cleanup(self):
+        """T10b: Symlink at target path with force_cleanup → removed, dir created."""
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            target = Path(tmp_dir) / "mylink"
+            os.symlink("/tmp", target)
+            create_folders_if_not_exists.create_folder_if_not_exists(
+                target, force_cleanup=True
+            )
+            self.assertTrue(target.is_dir())
+            self.assertFalse(target.is_symlink())
+
+    def test_folders_creation_none_no_env_raises_type_error(self):
+        """T05: folders_creation() with no arg and no FOLDERS_MAP env → TypeError."""
+        env = {k: v for k, v in os.environ.items() if k != "FOLDERS_MAP"}
+        with mock.patch.dict(os.environ, env, clear=True):
+            with self.assertRaises(TypeError) as ctx:
+                create_folders_if_not_exists.folders_creation()
+            self.assertIn("FOLDERS_MAP env var is not set", str(ctx.exception))

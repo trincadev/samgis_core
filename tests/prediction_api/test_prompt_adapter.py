@@ -138,6 +138,19 @@ class TestPromptToSam2Inputs(unittest.TestCase):
         self.assertEqual(coords.shape[0], len(points))
         self.assertEqual(box.shape, (4,))
 
+    def test_missing_data_key_raises_key_error(self):
+        """T04: Entry without 'data' key raises KeyError."""
+        prompt = [{"type": "point", "label": 1}]
+        with self.assertRaises(KeyError):
+            prompt_to_sam2_inputs(prompt)
+
+    def test_missing_type_key_raises_value_error(self):
+        """T14: Entry without 'type' key → .get() returns None → ValueError."""
+        prompt = [{"data": [1, 2], "label": 1}]
+        with self.assertRaises(ValueError) as ctx:
+            prompt_to_sam2_inputs(prompt)
+        self.assertIn("unknown prompt type: None", str(ctx.exception))
+
 
 if __name__ == "__main__":
     unittest.main()

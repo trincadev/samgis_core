@@ -130,7 +130,7 @@ class TestUtilities(unittest.TestCase):
         self.assertEqual(base64_decode("not!base64"), "not!base64")
         self.assertEqual(base64_decode("aGVs bG8="), "aGVs bG8=")  # space
         # Non-string input passes through
-        self.assertEqual(base64_decode(42), 42)
+        self.assertEqual(base64_decode(42), 42)  # type: ignore[arg-type]  # intentional: testing passthrough for wrong type
         self.assertEqual(base64_decode(b"raw bytes"), b"raw bytes")
 
     def test_hash_calculate_dict_key_order_matters(self):
@@ -231,6 +231,14 @@ class TestUtilities(unittest.TestCase):
             )
         self.assertEqual(result, expected)
 
+    def test_hash_calculate_is_file_non_path_raises_type_error(self):
+        """T03: is_file=True with non-str/Path arg raises TypeError."""
+        from samgis_core.utilities.utilities import hash_calculate
+
+        with self.assertRaises(TypeError) as ctx:
+            hash_calculate(42, is_file=True)  # type: ignore[arg-type]
+        self.assertIn("must be str or Path", str(ctx.exception))
+
     @given(
         arr=arrays(
             dtype=np.float64,
@@ -250,3 +258,11 @@ class TestUtilities(unittest.TestCase):
         else:
             np.testing.assert_allclose(result.min(), 0.0, atol=1e-6)
             np.testing.assert_allclose(result.max(), 255.0, atol=1e-6)
+
+    def test_normalize_array_single_element(self):
+        """T11: Single-element array → all-zeros (min==max)."""
+        from samgis_core.utilities.utilities import normalize_array
+
+        arr = np.array([5.0])
+        result = normalize_array(arr, type_normalization="float")
+        np.testing.assert_array_equal(result, np.zeros(1, dtype=float))
