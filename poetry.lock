@@ -2680,14 +2680,14 @@ files = [
 
 [[package]]
 name = "sam2-onnx"
-version = "0.3.4"
+version = "0.3.5"
 description = "Lightweight ONNX Runtime inference for SAM 2"
 optional = false
 python-versions = "<3.15,>=3.12"
 groups = ["main"]
 files = [
-    {file = "sam2_onnx-0.3.4-py3-none-any.whl", hash = "sha256:5a50f2f41ecf9b66db7d2e5edc69eb81a89f983d7b66f8b06fc75c31ff35d54a"},
-    {file = "sam2_onnx-0.3.4.tar.gz", hash = "sha256:81b74e5aefd8c1952b1b9efcc64c7613444eb36d92bad910bc96e541a1a689c1"},
+    {file = "sam2_onnx-0.3.5-py3-none-any.whl", hash = "sha256:3aff720734a2d6fc9b5f598ff91bbeab905b73f55b40ead4868923a7baef8e61"},
+    {file = "sam2_onnx-0.3.5.tar.gz", hash = "sha256:e4926fa4576c577320bfc671fba384f0061f601941fd9b4a59d97cbb50b9c564"},
 ]
 
 [package.dependencies]
@@ -3163,4 +3163,4 @@ files = [
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12, <3.15"
-content-hash = "6ba374cf6da09d14c3a1e97baaba1754f789818c15ea8c7f31715a559b66f270"
+content-hash = "b94a9b915314c5268fc853ff54977ab73c23ff0480dd212f1dbe755bae8b6d13"
