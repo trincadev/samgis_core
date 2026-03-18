@@ -62,7 +62,7 @@ test:
     - node --version && pnpm --version
     # install python deps
     - python3 -m pip install --break-system-packages -U poetry
-    - poetry install --with test --with onnxruntime --no-root
+    - poetry install --with test --with onnxruntime
     - git lfs install --force
     - git lfs pull --include="*"
   script:
