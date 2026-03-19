@@ -35,11 +35,10 @@ def prompt_to_sam2_inputs(
     for entry in prompt:
         entry_type = entry.get("type")
         data = entry["data"]
-        label = entry["label"]
 
         if entry_type == "point":
             points.append(data)
-            labels.append(label)
+            labels.append(entry["label"])
         elif entry_type == "rectangle":
             boxes.append(data)
         else:
