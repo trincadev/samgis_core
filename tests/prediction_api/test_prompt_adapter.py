@@ -151,6 +151,56 @@ class TestPromptToSam2Inputs(unittest.TestCase):
             prompt_to_sam2_inputs(prompt)
         self.assertIn("unknown prompt type: None", str(ctx.exception))
 
+    @given(
+        n_points=st.integers(min_value=2, max_value=10),
+        seed=st.integers(min_value=0, max_value=2**32 - 1),
+    )
+    def test_point_order_shape_invariance(self, n_points, seed):
+        """Metamorphic: reordering points doesn't change output shapes."""
+        import random as _random
+
+        rng = _random.Random(seed)
+        points = [
+            {"type": "point", "data": [float(i), float(i + 1)], "label": 1}
+            for i in range(n_points)
+        ]
+        coords1, labels1, box1 = prompt_to_sam2_inputs(points)
+        shuffled = list(points)
+        rng.shuffle(shuffled)
+        coords2, labels2, box2 = prompt_to_sam2_inputs(shuffled)
+        assert coords1 is not None and coords2 is not None
+        assert labels1 is not None and labels2 is not None
+        self.assertEqual(coords1.shape, coords2.shape)
+        self.assertEqual(labels1.shape, labels2.shape)
+        self.assertEqual(coords1.dtype, coords2.dtype)
+        self.assertEqual(labels1.dtype, labels2.dtype)
+        self.assertIsNone(box1)
+        self.assertIsNone(box2)
+
+    def test_point_wrong_data_length_short(self):
+        """Wrong shape: point data has 1 element instead of 2."""
+        prompt = [{"type": "point", "data": [1], "label": 1}]
+        with self.assertRaises(ValueError):
+            prompt_to_sam2_inputs(prompt)
+
+    def test_point_wrong_data_length_long(self):
+        """Wrong shape: point data has 3 elements instead of 2."""
+        prompt = [{"type": "point", "data": [1, 2, 3], "label": 1}]
+        with self.assertRaises(ValueError):
+            prompt_to_sam2_inputs(prompt)
+
+    def test_rectangle_wrong_data_length(self):
+        """Wrong shape: rectangle data has 3 elements instead of 4."""
+        prompt = [{"type": "rectangle", "data": [1, 2, 3], "label": 0}]
+        with self.assertRaises(ValueError):
+            prompt_to_sam2_inputs(prompt)
+
+    def test_non_numeric_data_raises(self):
+        """Non-numeric data values cause numpy conversion error."""
+        prompt = [{"type": "point", "data": ["a", "b"], "label": 1}]
+        with self.assertRaises((ValueError, TypeError)):
+            prompt_to_sam2_inputs(prompt)
+
 
 if __name__ == "__main__":
     unittest.main()

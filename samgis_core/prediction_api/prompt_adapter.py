@@ -5,6 +5,15 @@ import numpy as np
 from samgis_core.utilities.type_hints import ListDict
 
 
+def _validate_entry(
+    entry_type: str | None, data: list, expected_len: int, label: str
+) -> None:
+    if len(data) != expected_len:
+        raise ValueError(
+            f"{label} data must have {expected_len} elements, got {len(data)}"
+        )
+
+
 def prompt_to_sam2_inputs(
     prompt: ListDict,
 ) -> tuple[np.ndarray | None, np.ndarray | None, np.ndarray | None]:
@@ -23,7 +32,7 @@ def prompt_to_sam2_inputs(
 
     Raises:
         ValueError: If prompt is empty, contains multiple rectangles,
-            or has entries with unknown type.
+            has entries with unknown type, or data has wrong length.
     """
     if not prompt:
         raise ValueError("prompt must not be empty")
@@ -37,9 +46,11 @@ def prompt_to_sam2_inputs(
         data = entry["data"]
 
         if entry_type == "point":
+            _validate_entry(entry_type, data, 2, "point")
             points.append(data)
             labels.append(entry["label"])
         elif entry_type == "rectangle":
+            _validate_entry(entry_type, data, 4, "rectangle")
             boxes.append(data)
         else:
             raise ValueError(f"unknown prompt type: {entry_type!r}")
