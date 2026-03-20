@@ -266,3 +266,53 @@ class TestUtilities(unittest.TestCase):
         arr = np.array([5.0])
         result = normalize_array(arr, type_normalization="float")
         np.testing.assert_array_equal(result, np.zeros(1, dtype=float))
+
+    def test_normalize_array_negative_new_h(self):
+        """SIGN: new_h=-1 produces negative normalized range."""
+        from samgis_core.utilities.utilities import normalize_array
+
+        arr = np.array([0.0, 5.0, 10.0])
+        result = normalize_array(arr, new_h=-1, type_normalization="float")
+        np.testing.assert_allclose(result.min(), -1.0, atol=1e-6)
+        np.testing.assert_allclose(result.max(), 0.0, atol=1e-6)
+
+    def test_normalize_array_zero_new_h(self):
+        """BOUNDARY: new_h=0 produces all-zeros output."""
+        from samgis_core.utilities.utilities import normalize_array
+
+        arr = np.array([1.0, 2.0, 3.0])
+        result = normalize_array(arr, new_h=0, type_normalization="float")
+        np.testing.assert_array_equal(result, np.zeros(3, dtype=float))
+
+    def test_normalize_array_inf_new_h(self):
+        """OVERFLOW: new_h=inf produces inf values."""
+        from samgis_core.utilities.utilities import normalize_array
+
+        arr = np.array([0.0, 1.0])
+        result = normalize_array(arr, new_h=float("inf"), type_normalization="float")
+        self.assertTrue(np.isinf(result).any())
+
+    @given(
+        arr=arrays(
+            dtype=np.float64,
+            shape=array_shapes(min_dims=1, max_dims=3, min_side=2, max_side=5),
+            elements=st.floats(
+                min_value=1e-6, max_value=1e3, allow_nan=False, allow_infinity=False
+            ),
+        ),
+        scale=st.floats(
+            min_value=0.1, max_value=100, allow_nan=False, allow_infinity=False
+        ),
+    )
+    def test_normalize_array_scale_invariance(self, arr, scale):
+        """Metamorphic: scaling input by positive constant doesn't change normalized output."""
+        from samgis_core.utilities.utilities import normalize_array
+
+        result_original = normalize_array(arr, new_h=255.0, type_normalization="float")
+        result_scaled = normalize_array(
+            arr * scale, new_h=255.0, type_normalization="float"
+        )
+        self.assertEqual(result_original.shape, result_scaled.shape)
+        self.assertEqual(result_original.dtype, result_scaled.dtype)
+        if arr.max() != arr.min():
+            np.testing.assert_allclose(result_original, result_scaled, atol=1e-4)
