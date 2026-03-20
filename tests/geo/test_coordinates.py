@@ -1,4 +1,3 @@
-# TODO: add input validation tests once coordinates.py validates lat/lng bounds (see geo module roadmap)
 import json
 import pytest
 from hypothesis import assume, given
@@ -218,3 +217,51 @@ def test_from4326_to3857_antisymmetry(lat, lon):
     x_neg, y_neg = _from4326_to3857(-lat, -lon)
     assert x_neg == pytest.approx(-x, abs=1e-6)
     assert y_neg == pytest.approx(-y, abs=1e-6)
+
+
+# --- Counter-input tests: out-of-bounds lat/lng ---
+
+
+@pytest.mark.parametrize(
+    "lat,lng",
+    [
+        (91, 0),
+        (-91, 0),
+        (0, 181),
+        (0, -181),
+        (float("inf"), 0),
+        (0, float("inf")),
+        (float("nan"), 0),
+    ],
+)
+def test_get_latlng2pixel_projection_rejects_oob(lat, lng):
+    with pytest.raises(ValueError):
+        _get_latlng2pixel_projection(LatLng(lat=lat, lng=lng))
+
+
+@pytest.mark.parametrize(
+    "lat,lon",
+    [
+        (85.06, 0),
+        (-85.06, 0),
+        (90, 0),
+        (-90, 0),
+        (0, 181),
+        (0, -181),
+    ],
+)
+def test_from4326_to3857_rejects_oob(lat, lon):
+    with pytest.raises(ValueError):
+        _from4326_to3857(lat, lon)
+
+
+@pytest.mark.parametrize(
+    "lat,lon,zoom",
+    [
+        (85.06, 0, 5),
+        (0, 0, -1),
+    ],
+)
+def test_deg2num_rejects_oob(lat, lon, zoom):
+    with pytest.raises(ValueError):
+        _deg2num(lat, lon, zoom)

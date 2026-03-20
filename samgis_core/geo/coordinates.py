@@ -10,7 +10,29 @@ TILE_SIZE = 256
 EARTH_EQUATORIAL_RADIUS = 6378137.0
 
 
+def _validate_latlng_bounds(lat: float, lng: float) -> None:
+    """Raise ValueError if lat/lng outside WGS84 range."""
+    if not (-90 <= lat <= 90):
+        raise ValueError(f"lat must be in [-90, 90], got {lat}")
+    if not (-180 <= lng <= 180):
+        raise ValueError(f"lng must be in [-180, 180], got {lng}")
+
+
+_MERCATOR_LAT_LIMIT = 85.06
+
+
+def _validate_mercator_bounds(lat: float, lng: float) -> None:
+    """Raise ValueError if lat/lng outside Web Mercator range."""
+    if not (-_MERCATOR_LAT_LIMIT < lat < _MERCATOR_LAT_LIMIT):
+        raise ValueError(
+            f"lat must be in (-{_MERCATOR_LAT_LIMIT}, {_MERCATOR_LAT_LIMIT}) for Mercator, got {lat}"
+        )
+    if not (-180 <= lng <= 180):
+        raise ValueError(f"lng must be in [-180, 180], got {lng}")
+
+
 def _get_latlng2pixel_projection(latlng: LatLng) -> ImagePixelCoordinates:
+    _validate_latlng_bounds(latlng.lat, latlng.lng)
     app_logger.debug(f"latlng: {type(latlng)}, value:{latlng}.")
     app_logger.debug(f"latlng lat: {type(latlng.lat)}, value:{latlng.lat}.")
     app_logger.debug(f"latlng lng: {type(latlng.lng)}, value:{latlng.lng}.")
@@ -97,12 +119,16 @@ def get_latlng_to_pixel_coordinates(
 
 
 def _from4326_to3857(lat: float, lon: float) -> tuple[float, float]:
+    _validate_mercator_bounds(lat, lon)
     x_tile: float = radians(lon) * EARTH_EQUATORIAL_RADIUS
     y_tile: float = log(tan(radians(45 + lat / 2.0))) * EARTH_EQUATORIAL_RADIUS
     return x_tile, y_tile
 
 
 def _deg2num(lat: float, lon: float, zoom: int) -> tuple[float, float]:
+    _validate_mercator_bounds(lat, lon)
+    if zoom < 0:
+        raise ValueError(f"zoom must be >= 0, got {zoom}")
     n = 2**zoom
     x_tile = (lon + 180) / 360 * n
     y_tile = (1 - asinh(tan(radians(lat))) / pi) * n / 2
