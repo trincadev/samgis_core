@@ -33,18 +33,18 @@ def _validate_mercator_bounds(lat: float, lng: float) -> None:
 
 def _get_latlng2pixel_projection(latlng: LatLng) -> ImagePixelCoordinates:
     _validate_latlng_bounds(latlng.lat, latlng.lng)
-    app_logger.debug(f"latlng: {type(latlng)}, value:{latlng}.")
-    app_logger.debug(f"latlng lat: {type(latlng.lat)}, value:{latlng.lat}.")
-    app_logger.debug(f"latlng lng: {type(latlng.lng)}, value:{latlng.lng}.")
+    app_logger.debug(f"latlng: '{type(latlng)}', value: '{latlng}'.")
+    app_logger.debug(f"latlng lat: '{type(latlng.lat)}', value: '{latlng.lat}'.")
+    app_logger.debug(f"latlng lng: '{type(latlng.lng)}', value: '{latlng.lng}'.")
     try:
         sin_y: float = sin(latlng.lat * pi / 180)
-        app_logger.debug(f"sin_y, #1:{sin_y}.")
+        app_logger.debug(f"sin_y, #1: '{sin_y}'.")
         sin_y = min(max(sin_y, -0.9999), 0.9999)
-        app_logger.debug(f"sin_y, #2:{sin_y}.")
+        app_logger.debug(f"sin_y, #2: '{sin_y}'.")
         x = TILE_SIZE * (0.5 + latlng.lng / 360)
-        app_logger.debug(f"x:{x}.")
+        app_logger.debug(f"x: '{x}'.")
         y = TILE_SIZE * (0.5 - log((1 + sin_y) / (1 - sin_y)) / (4 * pi))
-        app_logger.debug(f"y:{y}.")
+        app_logger.debug(f"y: '{y}'.")
 
         return ImagePixelCoordinates(x=x, y=y)
     except Exception as e_get_latlng2pixel_projection:
@@ -60,9 +60,9 @@ def _get_point_latlng_to_pixel_coordinates(
 ) -> ImagePixelCoordinates:
     try:
         world_coordinate: ImagePixelCoordinates = _get_latlng2pixel_projection(latlng)
-        app_logger.debug(f"world_coordinate:{world_coordinate}.")
+        app_logger.debug(f"world_coordinate: '{world_coordinate}'.")
         scale: float = pow(2, zoom)
-        app_logger.debug(f"scale:{scale}.")
+        app_logger.debug(f"scale: '{scale}'.")
         return ImagePixelCoordinates(
             x=floor(world_coordinate.x * scale), y=floor(world_coordinate.y * scale)
         )
@@ -97,10 +97,10 @@ def get_latlng_to_pixel_coordinates(
 
     """
     app_logger.debug(
-        f"latlng_origin - {k}: {type(latlng_origin_ne)}, value:{latlng_origin_ne}."
+        f"latlng_origin - '{k}': '{type(latlng_origin_ne)}', value: '{latlng_origin_ne}'."
     )
     app_logger.debug(
-        f"latlng_current_point - {k}: {type(latlng_current_point)}, value:{latlng_current_point}."
+        f"latlng_current_point - '{k}': '{type(latlng_current_point)}', value: '{latlng_current_point}'."
     )
     latlng_map_origin_ne = _get_point_latlng_to_pixel_coordinates(
         latlng_origin_ne, zoom
@@ -114,7 +114,7 @@ def get_latlng_to_pixel_coordinates(
     diff_coord_x = abs(latlng_map_origin_sw.x - latlng_map_current_point.x)
     diff_coord_y = abs(latlng_map_origin_ne.y - latlng_map_current_point.y)
     point = ImagePixelCoordinates(x=diff_coord_x, y=diff_coord_y)
-    app_logger.debug(f"point type - {k}: {point}.")
+    app_logger.debug(f"point type - '{k}': '{point}'.")
     return point
 
 

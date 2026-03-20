@@ -68,7 +68,9 @@ def _serialize_object(obj: Mapping[Any, object], include_none: bool) -> dict[str
             if (getattr(obj, i) is not None) or include_none
         ]
     else:
-        if type(obj) is not dict and obj.__dict__:
+        if (
+            type(obj) is not dict and obj.__dict__
+        ):  # intentional: detect dict subclasses with custom attrs
             app_logger.warning(
                 f"dict subclass {type(obj).__name__} has custom attributes "
                 f"{list(obj.__dict__.keys())} that will not be serialized"
