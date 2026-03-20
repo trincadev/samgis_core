@@ -112,3 +112,4 @@ CI env vars: `NODE_DIR=/usr` (set in test job), `NODE_MAJOR=24`.
 - NumPy fixtures: use `np.load()` without `allow_pickle=True`; prefer `assert_allclose` over hash comparison for float arrays (hashes are brittle across numpy/OS versions). Use relaxed tolerances (`rtol=1e-2, atol=1e-2`) for ONNX inference outputs — results vary across CPUs/onnxruntime versions
 - CI-aware tests: when mocking env vars (e.g. `NODE_DIR`, `NODE_DIR_PARENT`), always clear conflicting vars too — CI may set env vars that override mock expectations
 - Tests: unittest.TestCase style; fixtures in `tests/events/`
+- Git tags: bare version number (`4.1.7`), no `v` prefix
