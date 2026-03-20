@@ -30,6 +30,7 @@ ruff = "^0.15.5"
 pip-audit = "^2.10.0"
 deptry = "^0.24.0"
 typos = "^1.44.0"
+import-linter = "^2.11"
 
 [tool.poetry.group.onnxruntime]
 optional = true
@@ -63,3 +64,24 @@ per_rule_ignores = {DEP003 = ["matplotlib", "attrs"], DEP004 = ["rasterio", "cos
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"
+
+[tool.importlinter]
+root_packages = ["samgis_core"]
+
+[[tool.importlinter.contracts]]
+name = "Domain must not import utility adapters"
+type = "forbidden"
+source_modules = [
+    "samgis_core.prediction_api",
+    "samgis_core.geo",
+]
+forbidden_modules = [
+    "samgis_core.utilities.frontend_builder",
+    "samgis_core.utilities.plot_images",
+    "samgis_core.utilities.create_folders_if_not_exists",
+    "samgis_core.utilities.session_logger",
+]
+ignore_imports = [
+    # samgis_core.__init__ wires up logging at package init time — not a domain module
+    "samgis_core -> samgis_core.utilities.session_logger",
+]
