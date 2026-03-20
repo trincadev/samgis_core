@@ -101,7 +101,14 @@ request_context.py (bind_request_id / clear_request_context)
 geo/coordinates.py
     └── imports app_logger from samgis_core.__init__
     └── uses geo/types.py value objects
+    └── fail-secure: _validate_latlng_bounds [-90,90] / _validate_mercator_bounds (-85.06, 85.06)
 ```
+
+## Architectural enforcement
+
+`import-linter` forbids domain packages (`prediction_api`, `geo`) from importing utility adapters
+(`frontend_builder`, `plot_images`, `create_folders_if_not_exists`, `session_logger`).
+Run: `poetry run lint-imports`.
 
 ## Testing strategy
 
@@ -110,12 +117,14 @@ Hypothesis property-based tests verify structural invariants over randomized inp
 
 | Module | Properties tested |
 |--------|-------------------|
-| `prompt_adapter` | N-point shape/dtype match, single rect → box, mixed prompt completeness |
+| `prompt_adapter` | N-point shape/dtype match, single rect → box, mixed prompt completeness, **point-order shape invariance (metamorphic)** |
 | `coordinates` | Mercator x monotonic in longitude, pixel coords non-negative, EPSG:3857 anti-symmetry |
-| `utilities` | Base64 encode/decode roundtrip, normalize\_array output range [0, new\_h] |
+| `utilities` | Base64 encode/decode roundtrip, normalize\_array output range [0, new\_h], **scale invariance (metamorphic)** |
 | `serialize` | Primitive idempotence, ndarray → list with values preserved |
 | `model_registry` | All variants downloadable, get\_model\_dir roundtrip, size\_mb bounds |
 | `model_downloader` | All variant keys accepted |
+
+Counter-input tests cover fault types: SIGN, BOUNDARY, OVERFLOW (normalize\_array), TYPE/MISSING (prompt\_adapter), out-of-bounds lat/lng (coordinates).
 
 Hypothesis profiles: 50 examples (default), 200 (CI via `HYPOTHESIS_PROFILE=ci`).
 Configuration in `tests/conftest.py`.
