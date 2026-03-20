@@ -1,6 +1,6 @@
 import json
 import pytest
-from hypothesis import assume, given
+from hypothesis import assume, example, given
 from hypothesis import strategies as st
 
 from samgis_core.geo.coordinates import (
@@ -191,6 +191,8 @@ def test_deg2num_negative_lat_lon():
 # --- Hypothesis property tests ---
 
 
+@example(lat=0.0, lng1=-180.0, lng2=180.0)
+@example(lat=45.0, lng1=0.0, lng2=1.0)
 @given(lat=_mercator_lat, lng1=_mercator_lng, lng2=_mercator_lng)
 def test_mercator_projection_x_monotonic_in_lng(lat, lng1, lng2):
     assume(lng1 < lng2)
@@ -199,6 +201,12 @@ def test_mercator_projection_x_monotonic_in_lng(lat, lng1, lng2):
     assert x1 <= x2
 
 
+@example(
+    ne=LatLng(lat=0.0, lng=0.0),
+    sw=LatLng(lat=0.0, lng=0.0),
+    current=LatLng(lat=0.0, lng=0.0),
+    zoom=0,
+)
 @given(
     ne=st.builds(LatLng, lat=_mercator_lat, lng=_mercator_lng),
     sw=st.builds(LatLng, lat=_mercator_lat, lng=_mercator_lng),
@@ -211,6 +219,8 @@ def test_pixel_coords_always_nonneg(ne, sw, current, zoom):
     assert result.y >= 0
 
 
+@example(lat=0.0, lon=0.0)
+@example(lat=45.0, lon=90.0)
 @given(lat=_mercator_lat, lon=_mercator_lng)
 def test_from4326_to3857_antisymmetry(lat, lon):
     x, y = _from4326_to3857(lat, lon)

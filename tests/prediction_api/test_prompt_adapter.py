@@ -1,7 +1,7 @@
 import unittest
 
 import numpy as np
-from hypothesis import given
+from hypothesis import example, given
 from hypothesis import strategies as st
 
 from samgis_core.prediction_api.prompt_adapter import prompt_to_sam2_inputs
@@ -105,6 +105,13 @@ class TestPromptToSam2Inputs(unittest.TestCase):
         assert coords is not None
         np.testing.assert_array_almost_equal(coords, [[10.5, 20.7]])
 
+    @example(points=[{"type": "point", "data": [0.0, 0.0], "label": 1}])
+    @example(
+        points=[
+            {"type": "point", "data": [0.0, 0.0], "label": 0},
+            {"type": "point", "data": [1.0, 1.0], "label": 1},
+        ]
+    )
     @given(points=st.lists(_point_entry, min_size=1, max_size=10))
     def test_n_points_shapes_match(self, points):
         coords, labels, box = prompt_to_sam2_inputs(points)
@@ -117,6 +124,7 @@ class TestPromptToSam2Inputs(unittest.TestCase):
         self.assertEqual(labels.dtype, np.int32)
         self.assertIsNone(box)
 
+    @example(rect={"type": "rectangle", "data": [0.0, 0.0, 1.0, 1.0], "label": 0})
     @given(rect=_rect_entry)
     def test_single_rect_produces_box(self, rect):
         coords, labels, box = prompt_to_sam2_inputs([rect])
@@ -126,6 +134,10 @@ class TestPromptToSam2Inputs(unittest.TestCase):
         self.assertEqual(box.shape, (4,))
         self.assertEqual(box.dtype, np.float32)
 
+    @example(
+        points=[{"type": "point", "data": [0.0, 0.0], "label": 1}],
+        rect={"type": "rectangle", "data": [0.0, 0.0, 10.0, 10.0], "label": 0},
+    )
     @given(
         points=st.lists(_point_entry, min_size=1, max_size=5),
         rect=_rect_entry,
@@ -151,6 +163,8 @@ class TestPromptToSam2Inputs(unittest.TestCase):
             prompt_to_sam2_inputs(prompt)
         self.assertIn("unknown prompt type: None", str(ctx.exception))
 
+    @example(n_points=2, seed=0)
+    @example(n_points=10, seed=2**32 - 1)
     @given(
         n_points=st.integers(min_value=2, max_value=10),
         seed=st.integers(min_value=0, max_value=2**32 - 1),

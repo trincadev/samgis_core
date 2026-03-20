@@ -4,7 +4,8 @@ import unittest
 from pathlib import Path
 
 import numpy as np
-from hypothesis import given
+import pytest
+from hypothesis import example, given
 from hypothesis import strategies as st
 from hypothesis.extra.numpy import array_shapes, arrays
 
@@ -93,34 +94,6 @@ class TestUtilities(unittest.TestCase):
             hash_normalized, b"+HYPe8utlYKRqrizYPdZUINuIPqv0cIWI1zKa4tscno="
         )
 
-    def test_is_base64_rejects_invalid_padding(self):
-        """validate=True rejects non-base64 bytes; validate=False would not."""
-        from samgis_core.utilities.utilities import _is_base64
-
-        # "!!!" is NOT valid base64 — validate=True should reject it
-        self.assertFalse(_is_base64("!!!"))
-        # Properly padded but contains invalid chars
-        self.assertFalse(_is_base64("ab!d"))
-
-    def test_is_base64_rejects_non_alphabet_in_valid_base64(self):
-        """Non-alphabet chars embedded in otherwise valid base64 are rejected.
-
-        validate=True catches these; the re-encode check (L24) is a redundant
-        guard that also rejects them (stripped chars → re-encode mismatch),
-        making the validate=True mutation semantically equivalent.
-        """
-        from samgis_core.utilities.utilities import _is_base64
-
-        # "aGVsbG8=" encodes "hello" — valid base64
-        self.assertTrue(_is_base64("aGVsbG8="))
-        # Same content with whitespace / control chars mixed in
-        self.assertFalse(_is_base64("aGVs bG8="))  # space
-        self.assertFalse(_is_base64("aGVs\nbG8="))  # newline
-        self.assertFalse(_is_base64("aGVs\x00bG8="))  # null byte
-        self.assertFalse(_is_base64("aGVsbG8=\r\n"))  # trailing CRLF
-        # Bytes input with non-alphabet char
-        self.assertFalse(_is_base64(b"aGVs\tbG8="))  # tab
-
     def test_base64_decode_passthrough_non_base64(self):
         """base64_decode returns non-base64 strings unchanged."""
         from samgis_core.utilities.utilities import base64_decode
@@ -150,32 +123,14 @@ class TestUtilities(unittest.TestCase):
         with self.assertRaises(ValueError, msg="outside the allowed root"):
             hash_calculate("/etc/passwd", is_file=True)
 
+    @example(s="")
+    @example(s="A")
     @given(s=st.text(alphabet=st.characters(min_codepoint=32, max_codepoint=126)))
     def test_base64_roundtrip(self, s):
         from samgis_core.utilities.utilities import base64_decode, base64_encode
 
         encoded = base64_encode(s).decode("utf-8")
         self.assertEqual(base64_decode(encoded), s)
-
-    def test_normalize_array_constant_int(self):
-        """Constant array (all same value) → all-zeros output with int dtype."""
-        from samgis_core.utilities.utilities import normalize_array
-
-        arr = np.full((3, 4), 7.0)
-        result = normalize_array(arr, type_normalization="int")
-        self.assertEqual(result.shape, arr.shape)
-        self.assertTrue(np.issubdtype(result.dtype, np.integer))
-        np.testing.assert_array_equal(result, np.zeros((3, 4), dtype=int))
-
-    def test_normalize_array_constant_float(self):
-        """Constant array (all same value) → all-zeros output with float dtype."""
-        from samgis_core.utilities.utilities import normalize_array
-
-        arr = np.full((2, 5), -3.14)
-        result = normalize_array(arr, type_normalization="float")
-        self.assertEqual(result.shape, arr.shape)
-        self.assertTrue(np.issubdtype(result.dtype, np.floating))
-        np.testing.assert_array_equal(result, np.zeros((2, 5), dtype=float))
 
     def test_normalize_array_all_nan_returns_nan(self):
         """All-NaN array → NaN-filled float output with a RuntimeWarning.
@@ -239,6 +194,8 @@ class TestUtilities(unittest.TestCase):
             hash_calculate(42, is_file=True)  # type: ignore[arg-type]
         self.assertIn("must be str or Path", str(ctx.exception))
 
+    @example(arr=np.array([5.0, 5.0]))
+    @example(arr=np.array([0.0, 1.0]))
     @given(
         arr=arrays(
             dtype=np.float64,
@@ -292,6 +249,8 @@ class TestUtilities(unittest.TestCase):
         result = normalize_array(arr, new_h=float("inf"), type_normalization="float")
         self.assertTrue(np.isinf(result).any())
 
+    @example(arr=np.array([1.0, 2.0]), scale=1.0)
+    @example(arr=np.array([0.5, 1.5]), scale=100.0)
     @given(
         arr=arrays(
             dtype=np.float64,
@@ -316,3 +275,39 @@ class TestUtilities(unittest.TestCase):
         self.assertEqual(result_original.dtype, result_scaled.dtype)
         if arr.max() != arr.min():
             np.testing.assert_allclose(result_original, result_scaled, atol=1e-4)
+
+
+@pytest.mark.parametrize(
+    "value,expected",
+    [
+        ("!!!", False),  # non-base64 chars
+        ("ab!d", False),  # invalid char in otherwise short string
+        ("aGVsbG8=", True),  # valid base64 encoding of "hello"
+        ("aGVs bG8=", False),  # space embedded
+        ("aGVs\nbG8=", False),  # newline embedded
+        ("aGVs\x00bG8=", False),  # null byte embedded
+        ("aGVsbG8=\r\n", False),  # trailing CRLF
+        (b"aGVs\tbG8=", False),  # bytes with tab
+    ],
+)
+def test_is_base64(value, expected):
+    from samgis_core.utilities.utilities import _is_base64
+
+    assert _is_base64(value) == expected
+
+
+@pytest.mark.parametrize(
+    "arr,norm_type,expected_dtype_check",
+    [
+        (np.full((3, 4), 7.0), "int", np.integer),
+        (np.full((2, 5), -3.14), "float", np.floating),
+    ],
+)
+def test_normalize_array_constant(arr, norm_type, expected_dtype_check):
+    """Constant array (all same value) → all-zeros output."""
+    from samgis_core.utilities.utilities import normalize_array
+
+    result = normalize_array(arr, type_normalization=norm_type)
+    assert result.shape == arr.shape
+    assert np.issubdtype(result.dtype, expected_dtype_check)
+    np.testing.assert_array_equal(result, np.zeros(arr.shape, dtype=result.dtype))

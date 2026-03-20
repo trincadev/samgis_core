@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from hypothesis import given
+from hypothesis import example, given
 from hypothesis import strategies as st
 
 from samgis_core.prediction_api.model_registry import MODELS, DEFAULT_MODEL
@@ -180,6 +180,7 @@ class TestDownloadModel(unittest.TestCase):
             result = self._call(target_dir=target, on_progress=None)
             self.assertEqual(result, target)
 
+    @example(variant="sam2.1_hiera_tiny_uint8")
     @given(variant=st.sampled_from(list(MODELS.keys())))
     @patch("samgis_core.prediction_api.model_downloader.urllib.request.urlretrieve")
     def test_progress_monotonic_all_variants(self, mock_retrieve, variant):
@@ -199,6 +200,7 @@ class TestDownloadModel(unittest.TestCase):
                 self.assertGreaterEqual(progress[i], progress[i - 1])
             self.assertEqual(progress[-1], 100)
 
+    @example(variant="sam2.1_hiera_large_uint8")
     @given(variant=st.sampled_from(list(MODELS.keys())))
     @patch("samgis_core.prediction_api.model_downloader.urllib.request.urlretrieve")
     def test_skip_existing_all_variants(self, mock_retrieve, variant):

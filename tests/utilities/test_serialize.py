@@ -3,7 +3,7 @@ import unittest
 from collections import OrderedDict
 
 import numpy as np
-from hypothesis import given
+from hypothesis import example, given
 from hypothesis import strategies as st
 from hypothesis.extra.numpy import array_shapes, arrays, floating_dtypes
 
@@ -228,6 +228,8 @@ class TestSerialize(unittest.TestCase):
         self.assertEqual(result["after_id"], "kept")
         self.assertEqual(result["also"], 123)
 
+    @example(value=0)
+    @example(value="")
     @given(
         value=st.one_of(
             st.integers(min_value=-(10**9), max_value=10**9),
@@ -239,6 +241,8 @@ class TestSerialize(unittest.TestCase):
     def test_serialize_primitives_idempotent(self, value):
         self.assertEqual(serialize(value), value)
 
+    @example(arr=np.array([0.0], dtype=np.float32))
+    @example(arr=np.array([[1.0, -1.0]], dtype=np.float64))
     @given(
         arr=arrays(
             dtype=floating_dtypes(sizes=(32, 64)),
