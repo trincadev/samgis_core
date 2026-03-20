@@ -1,7 +1,8 @@
 #!/usr/bin/env python
 """
-Post-init filter for cosmic-ray: skip mutations on print() and logging.* lines,
-and on guard conditions whose only purpose is to gate a print/logging call.
+Post-init filter for cosmic-ray: skip mutations on lines with ``# pragma: no mutate``,
+print(), logging.* and logger.* lines, and on guard conditions whose only purpose
+is to gate a print/logging call.
 
 Usage:
     python cr_filter_skip_lines.py <session_db_path>
@@ -15,10 +16,13 @@ import sys
 from functools import lru_cache
 from pathlib import Path
 
-from cosmic_ray.work_db import WorkDB, WorkResult, WorkerOutcome, use_db  # type: ignore[import-untyped]
+from cosmic_ray.work_db import WorkDB, WorkResult, WorkerOutcome, use_db
+
+PRAGMA_NO_MUTATE = re.compile(r"#\s*pragma:\s*no\s+mutate")
 
 SKIP_LINE_PATTERNS = [
     re.compile(r"\blogging\.\w+\s*\("),
+    re.compile(r"\blogger\.\w+\s*\("),
     re.compile(r"\bprint\s*\("),
 ]
 
@@ -65,6 +69,8 @@ def _is_log_guard(filepath: str, lineno: int) -> bool:
 
 def should_skip(filepath: str, lineno: int) -> bool:
     line = _get_line(filepath, lineno)
+    if PRAGMA_NO_MUTATE.search(line):
+        return True
     if _line_is_log_or_print(line):
         return True
     if _is_log_guard(filepath, lineno):

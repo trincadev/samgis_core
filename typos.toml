@@ -1,3 +1,5 @@
 [default.extend-words]
 # numpy ndarray shorthand in comments (e.g., "serialize nd.float64")
 nd = "nd"
+# Author surname: Namin/Andrews/Murdoch ICSE 2008
+Namin = "Namin"

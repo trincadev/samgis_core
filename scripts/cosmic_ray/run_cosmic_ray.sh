@@ -154,6 +154,10 @@ if [ "$REPORT_ONLY" = false ]; then
     python "$SCRIPT_DIR/cr_filter_skip_lines.py" "$SESSION_DB" 2>&1 | tee "$OUTPUT_DIR/filter.log"
 
     echo ""
+    echo "=== Filtering out low-value operators ==="
+    python "$SCRIPT_DIR/cr_filter_operators.py" "$SESSION_DB" 2>&1 | tee -a "$OUTPUT_DIR/filter.log"
+
+    echo ""
     echo "=== Running baseline (unmutated tests) ==="
     cosmic-ray --verbosity INFO baseline "$CONFIG" 2>&1 | tee "$OUTPUT_DIR/baseline.log"
 

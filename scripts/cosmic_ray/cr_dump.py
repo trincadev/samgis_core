@@ -8,9 +8,9 @@ Usage:
 import json
 import sys
 
-import attrs  # type: ignore[import-untyped]
+import attrs
 
-from cosmic_ray.work_db import WorkDB, use_db  # type: ignore[import-untyped]
+from cosmic_ray.work_db import WorkDB, use_db
 
 
 def _item_to_dict(work_item):
