@@ -108,7 +108,7 @@ geo/coordinates.py
 
 `import-linter` forbids domain packages (`prediction_api`, `geo`) from importing utility adapters
 (`frontend_builder`, `plot_images`, `create_folders_if_not_exists`, `session_logger`).
-Run: `poetry run lint-imports`.
+Run: `uv run lint-imports`.
 
 ## Testing strategy
 

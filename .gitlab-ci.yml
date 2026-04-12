@@ -27,18 +27,15 @@ build:
     - when: manual
       allow_failure: true
   before_script:
-    - apt-get update -qq && apt-get install -y -qq python3 python3-pip python3-venv > /dev/null
-    - python3 -m pip install --break-system-packages -U build
+    - apt-get update -qq && apt-get install -y -qq python3 python3-pip curl > /dev/null
+    - curl -LsSf https://astral.sh/uv/install.sh | sh
+    - export PATH="$HOME/.local/bin:$PATH"
   script:
-    - python3 -m build
+    - uv build
   artifacts:
     paths:
       - dist/
     expire_in: 1 week
-  cache:
-    key: pip-cache
-    paths:
-      - .cache/pip
 
 # ---------------------------------------------------------------------------
 # Test (automatic on tags, manual on branches)
@@ -57,20 +54,21 @@ test:
     # install Node.js LTS from nodesource (needed by frontend_builder tests)
     - apt-get update -qq && apt-get install -y -qq ca-certificates curl gnupg > /dev/null
     - curl -fsSL https://deb.nodesource.com/setup_${NODE_MAJOR}.x | bash -
-    - apt-get install -y -qq nodejs python3 python3-pip python3-venv git git-lfs > /dev/null
+    - apt-get install -y -qq nodejs python3 python3-pip git git-lfs > /dev/null
     - corepack enable
     - node --version && pnpm --version
-    # install python deps
-    - python3 -m pip install --break-system-packages -U poetry
-    - poetry install --with test --with onnxruntime
+    # install uv and python deps
+    - curl -LsSf https://astral.sh/uv/install.sh | sh
+    - export PATH="$HOME/.local/bin:$PATH"
+    - uv sync --frozen --group test --group onnxruntime
     - git lfs install --force
     - git lfs pull --include="*"
   script:
-    - poetry run python -m pytest --cov=samgis_core --cov-report=term-missing
+    - uv run python -m pytest --cov=samgis_core --cov-report=term-missing
   cache:
-    - key: pip-cache
+    - key: uv-cache
       paths:
-        - .cache/pip
+        - .cache/uv
     - key: pnpm-cache
       paths:
         - tests/static/node_modules/

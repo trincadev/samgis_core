@@ -8,46 +8,37 @@ license-files = ["LICENSE"]
 readme = "README.md"
 requires-python = ">=3.12, <3.15"
 dependencies = [
-    "bson (>=0.5.10,<0.6.0)",
-    "numpy (>=1.26,<3)",
-    "pillow (>=12.1.1,<13.0.0)",
-    "python-dotenv (>=1.0.1,<2.0.0)",
-    "structlog (>=25.2.0,<26.0.0)",
-    "sam2-onnx (==0.3.7)"
+    "bson>=0.5.10,<0.6.0",
+    "numpy>=1.26,<3",
+    "pillow>=12.1.1,<13.0.0",
+    "python-dotenv>=1.0.1,<2.0.0",
+    "structlog>=25.2.0,<26.0.0",
+    "sam2-onnx==0.3.7",
 ]
 
 [project.urls]
 Source = "https://gitlab.com/aletrn/samgis_core"
 
-[tool.poetry]
-
-[tool.poetry.group.dev]
-optional = true
-
-[tool.poetry.group.dev.dependencies]
-pyright = ">=1.1.400"
-ruff = "^0.15.5"
-pip-audit = "^2.10.0"
-deptry = "^0.24.0"
-typos = "^1.44.0"
-import-linter = "^2.11"
-
-[tool.poetry.group.onnxruntime]
-optional = true
-
-[tool.poetry.group.onnxruntime.dependencies]
-onnxruntime = "^1.21.0"
-
-[tool.poetry.group.test]
-optional = true
-
-[tool.poetry.group.test.dependencies]
-cosmic-ray = ">=8.4"
-hypothesis = {version = ">=6.100", extras = ["numpy"]}
-mpld3 = "^0.5.10"
-pytest = "^9.0.2"
-pytest-cov = "^7.0.0"
-rasterio = "^1.5.0"
+[dependency-groups]
+dev = [
+    "pyright>=1.1.400",
+    "ruff>=0.15.5,<1",
+    "pip-audit>=2.10.0,<3",
+    "deptry>=0.24.0,<1",
+    "typos>=1.44.0,<2",
+    "import-linter>=2.11,<3",
+]
+onnxruntime = [
+    "onnxruntime>=1.21.0,<2",
+]
+test = [
+    "cosmic-ray>=8.4",
+    "hypothesis[numpy]>=6.100",
+    "mpld3>=0.5.10,<1",
+    "pytest>=9.0.2,<10",
+    "pytest-cov>=7.0.0,<8",
+    "rasterio>=1.5.0,<2",
+]
 
 [tool.pytest.ini_options]
 addopts = " --cov=samgis_core --cov-report term-missing --cov-report html -m 'not integration'"
@@ -62,8 +53,8 @@ extend_exclude = ["scripts"]
 per_rule_ignores = {DEP003 = ["matplotlib", "attrs"], DEP004 = ["rasterio", "cosmic_ray"]}
 
 [build-system]
-requires = ["poetry-core>=2.0.0,<3.0.0"]
-build-backend = "poetry.core.masonry.api"
+requires = ["hatchling"]
+build-backend = "hatchling.build"
 
 [tool.importlinter]
 root_packages = ["samgis_core"]

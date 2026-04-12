@@ -9,7 +9,7 @@ This file provides guidance to Claude Code when working with this repository.
 `samgis_core` is the core library for the [samgis-be](https://gitlab.com/aletrn/samgis) backend. It provides ML inference (Segment Anything Model via ONNX Runtime), serialization, utilities, and structured logging. Installed as a dependency by `samgis-be` and `samgis-web`.
 
 **Python:** >=3.12, <3.15
-**Build system:** Poetry (poetry-core >=2.0)
+**Build system:** uv + hatchling
 
 ## Project Structure
 
@@ -54,7 +54,7 @@ tests/
 
 ```bash
 # For normal development, install all dependencies including test and onnxruntime
-poetry install --with test --with onnxruntime
+uv sync --group test --group onnxruntime
 
 # ML models are resolved via model_registry (default: ~/.samgis/models/)
 ```
@@ -99,7 +99,7 @@ Output goes to `cosmic_ray_output/<module_slug>/`. Config: `cosmic-ray.toml` (wh
 
 GitLab CI pipeline (`.gitlab-ci.yml`) with 3 stages:
 - **build**: `python3 -m build` — auto on tags, manual on branches
-- **test**: `pytest --cov` — auto on tags, manual on branches. Installs Node.js (needed by `frontend_builder` tests), poetry deps. Integration tests auto-download models from HF.
+- **test**: `pytest --cov` — auto on tags, manual on branches. Installs Node.js (needed by `frontend_builder` tests), uv deps. Integration tests auto-download models from HF.
 - **publish**: OIDC Trusted Publishing to PyPI (auto on tags) and TestPyPI (manual on default branch)
 
 CI env vars: `NODE_DIR=/usr` (set in test job), `NODE_MAJOR=24`.

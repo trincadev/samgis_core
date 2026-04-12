@@ -12,7 +12,7 @@ Read [CLAUDE.md](./CLAUDE.md) first for project context, conventions, and setup.
 
 ### code-executioner
 - Read CLAUDE.md before making changes.
-- Use `poetry install --with test --with onnxruntime` for deps.
+- Use `uv sync --group test --group onnxruntime` for deps.
 - Logging: use `app_logger` from `samgis_core`, never `print()` or bare `logging`.
 - Type checks: `isinstance()`, never `type() is`.
 - Exceptions: bare `raise`, not `raise ex`.
