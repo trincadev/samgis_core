@@ -13,7 +13,7 @@ stages:
   - publish
 
 variables:
-  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  UV_CACHE_DIR: "$CI_PROJECT_DIR/.cache/uv"
   NODE_MAJOR: "24"
 
 # ---------------------------------------------------------------------------
@@ -27,7 +27,7 @@ build:
     - when: manual
       allow_failure: true
   before_script:
-    - apt-get update -qq && apt-get install -y -qq python3 python3-pip curl > /dev/null
+    - apt-get update -qq && apt-get install -y -qq python3 python3-venv curl > /dev/null
     - curl -LsSf https://astral.sh/uv/install.sh | sh
     - export PATH="$HOME/.local/bin:$PATH"
   script:
@@ -54,7 +54,7 @@ test:
     # install Node.js LTS from nodesource (needed by frontend_builder tests)
     - apt-get update -qq && apt-get install -y -qq ca-certificates curl gnupg > /dev/null
     - curl -fsSL https://deb.nodesource.com/setup_${NODE_MAJOR}.x | bash -
-    - apt-get install -y -qq nodejs python3 python3-pip git git-lfs > /dev/null
+    - apt-get install -y -qq nodejs python3 python3-venv git git-lfs > /dev/null
     - corepack enable
     - node --version && pnpm --version
     # install uv and python deps
@@ -91,12 +91,13 @@ publish-test:
     TESTPYPI_ID_TOKEN:
       aud: testpypi
   before_script:
-    - apt-get update -qq && apt-get install -y -qq python3 python3-pip > /dev/null
-    - python3 -m pip install --break-system-packages -U twine
+    - apt-get update -qq && apt-get install -y -qq curl > /dev/null
+    - curl -LsSf https://astral.sh/uv/install.sh | sh
+    - export PATH="$HOME/.local/bin:$PATH"
   script:
     - >-
       TWINE_REPOSITORY_URL=https://test.pypi.org/legacy/
-      twine upload dist/*
+      uvx twine upload dist/*
 
 # ---------------------------------------------------------------------------
 # Publish to PyPI (on git tags only)
@@ -115,7 +116,8 @@ publish:
     PYPI_ID_TOKEN:
       aud: pypi
   before_script:
-    - apt-get update -qq && apt-get install -y -qq python3 python3-pip > /dev/null
-    - python3 -m pip install --break-system-packages -U twine
+    - apt-get update -qq && apt-get install -y -qq curl > /dev/null
+    - curl -LsSf https://astral.sh/uv/install.sh | sh
+    - export PATH="$HOME/.local/bin:$PATH"
   script:
-    - twine upload dist/*
+    - uvx twine upload dist/*
