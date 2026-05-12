@@ -38,12 +38,6 @@ test_dict_list_dict = {
 
 class TestSerialize(unittest.TestCase):
     def test_serialize(self):
-        from bson import ObjectId
-
-        # remove keys with values as bson.ObjectId
-        d1 = {"_id": ObjectId()}
-        self.assertDictEqual(serialize(d1), dict())
-
         # test: serialize nd.float*, number as key => str
         np_int_4 = np.asarray([87], dtype=np.int64)[0]
         d2 = {
@@ -216,17 +210,6 @@ class TestSerialize(unittest.TestCase):
         self.assertIn("visible", result)
         self.assertIn("hidden", result)
         self.assertIsNone(result["hidden"])
-
-    def test_serialize_objectid_continue_not_break(self):
-        """ObjectId keys are skipped, but subsequent keys are still serialized."""
-        from bson import ObjectId
-
-        d = {"_id": ObjectId(), "after_id": "kept", "also": 123}
-        result = serialize(d)
-        self.assertIn("after_id", result)
-        self.assertIn("also", result)
-        self.assertEqual(result["after_id"], "kept")
-        self.assertEqual(result["also"], 123)
 
     @example(value=0)
     @example(value="")

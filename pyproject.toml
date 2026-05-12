@@ -1,6 +1,6 @@
 [project]
 name = "samgis_core"
-version = "4.1.9"
+version = "4.1.10"
 description = "SamGIS CORE"
 authors = [{name = "alessandro trinca tornidor", email = "alessandro@trinca.tornidor.com"}]
 license = "MIT"
@@ -8,7 +8,6 @@ license-files = ["LICENSE"]
 readme = "README.md"
 requires-python = ">=3.12, <3.15"
 dependencies = [
-    "bson>=0.5.10,<0.6.0",
     "numpy>=1.26,<3",
     "pillow>=12.1.1,<13.0.0",
     "python-dotenv>=1.0.1,<2.0.0",

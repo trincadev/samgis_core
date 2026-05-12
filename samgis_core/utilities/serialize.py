@@ -58,8 +58,6 @@ def _serialize(obj: Any, include_none: bool) -> Any:
 
 
 def _serialize_object(obj: Mapping[Any, object], include_none: bool) -> dict[str, Any]:
-    from bson import ObjectId  # type: ignore[import-untyped]
-
     res = {}
     if not isinstance(obj, dict):
         keys = [
@@ -79,8 +77,6 @@ def _serialize_object(obj: Mapping[Any, object], include_none: bool) -> dict[str
     for key in keys:
         if not isinstance(obj, dict):
             res[key] = _serialize(getattr(obj, key), include_none)
-        elif isinstance(obj[key], ObjectId):
-            continue
         else:
             res[key] = _serialize(obj[key], include_none)
     return res
