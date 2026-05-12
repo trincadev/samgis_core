@@ -1,6 +1,6 @@
 [project]
 name = "samgis_core"
-version = "4.1.8"
+version = "4.1.9"
 description = "SamGIS CORE"
 authors = [{name = "alessandro trinca tornidor", email = "alessandro@trinca.tornidor.com"}]
 license = "MIT"
@@ -13,7 +13,7 @@ dependencies = [
     "pillow>=12.1.1,<13.0.0",
     "python-dotenv>=1.0.1,<2.0.0",
     "structlog>=25.2.0,<26.0.0",
-    "sam2-onnx==0.3.7",
+    "sam2-onnx==0.3.9",
 ]
 
 [project.urls]
@@ -23,7 +23,6 @@ Source = "https://gitlab.com/aletrn/samgis_core"
 dev = [
     "pyright>=1.1.400",
     "ruff>=0.15.5,<1",
-    "pip-audit>=2.10.0,<3",
     "deptry>=0.24.0,<1",
     "typos>=1.44.0,<2",
     "import-linter>=2.11,<3",
