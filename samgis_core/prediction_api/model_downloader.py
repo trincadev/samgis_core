@@ -86,7 +86,9 @@ def download_model(
             if on_progress
             else None
         )
-        urllib.request.urlretrieve(url, str(target_path), hook)
+        urllib.request.urlretrieve(
+            url, str(target_path), hook
+        )  # URL is from model registry; SHA-256 verified after download
 
     if on_progress:
         on_progress(100, "Verifying checksums...")

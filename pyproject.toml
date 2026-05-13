@@ -40,7 +40,7 @@ test = [
 
 [tool.pytest.ini_options]
 addopts = " --cov=samgis_core --cov-report term-missing --cov-report html -m 'not integration'"
-norecursedirs = ["__pycache__", "*.egg", "build", "dist", ".git", "node_modules", ".gitlab-ci-local"]
+norecursedirs = ["__pycache__", "*.egg", "build", "dist", ".git", "node_modules", ".gitlab-ci-local", ".cache"]
 markers = [
     "integration: requires external tools (ONNX models, pnpm/node for frontend builds)",
     "slow: takes >5s",
