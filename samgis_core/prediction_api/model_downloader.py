@@ -88,7 +88,7 @@ def download_model(
         )
         urllib.request.urlretrieve(
             url, str(target_path), hook
-        )  # URL is from model registry; SHA-256 verified after download
+        )  # URL is from model registry; SHA-256 verified after download  # nosec: B310
 
     if on_progress:
         on_progress(100, "Verifying checksums...")
