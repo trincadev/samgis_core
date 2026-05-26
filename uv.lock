@@ -694,11 +694,11 @@ numpy = [
 
 [[package]]
 name = "idna"
-version = "3.11"
+version = "3.16"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/6f/6d/0703ccc57f3a7233505399edb88de3cbd678da106337b9fcde432b65ed60/idna-3.11.tar.gz", hash = "sha256:795dafcc9c04ed0c1fb032c2aa73654d8e8c5023a7df64a53f39190ada629902", size = 194582, upload-time = "2025-10-12T14:55:20.501Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/1a/88/bcf9709822fe69d02c2a6a77956c98ce6ea8ca8767a9aadcedc7eb6a2390/idna-3.16.tar.gz", hash = "sha256:d7a6da03db833450fca25d2358ac9ff06cd624577a4aea3a596d5c0f77b8e03d", size = 203770, upload-time = "2026-05-22T00:16:18.781Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0e/61/66938bbb5fc52dbdf84594873d5b51fb1f7c7794e9c0f5bd885f30bc507b/idna-3.11-py3-none-any.whl", hash = "sha256:771a87f49d9defaf64091e6e6fe9c18d4833f140bd19464795bc32d966ca37ea", size = 71008, upload-time = "2025-10-12T14:55:18.883Z" },
+    { url = "https://files.pythonhosted.org/packages/94/16/70255075a9859a0e3adb789b68ceb0e210dec03934245fd98d248226572f/idna-3.16-py3-none-any.whl", hash = "sha256:cc246e3a3f89580c3a951b5ad298ca4638078b2cdd4f115654332b5c26daded5", size = 74165, upload-time = "2026-05-22T00:16:16.698Z" },
 ]
 
 [[package]]
@@ -1561,21 +1561,21 @@ wheels = [
 
 [[package]]
 name = "sam2-onnx"
-version = "0.3.9"
+version = "0.3.10"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numpy" },
     { name = "onnxruntime" },
     { name = "pillow" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/20/45/74424dc40316c1d8689f9ba460613a472be8162d8442a6178b61fa212497/sam2_onnx-0.3.9.tar.gz", hash = "sha256:1a81d1ee33f67b77e0864a6e6a91bc5b288b8125874392569196790860db6d10", size = 2754597, upload-time = "2026-05-12T13:01:21.971Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b6/ae/a34c2a2034245ec1cb19b9610e8ef16b9004c7b0956385f7eb39422e1bbf/sam2_onnx-0.3.10.tar.gz", hash = "sha256:fe4a4263f5a9567983efba13219ded8c4a1fb4800eb80956add096457e0b53db", size = 2754958, upload-time = "2026-05-26T19:28:36.282Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/72/33/d7ccf163ec03a4c74a26b37f3b1364ebfc7f58284cc9caae6edc785deb2f/sam2_onnx-0.3.9-py3-none-any.whl", hash = "sha256:28724adce4d14f9b6f3b592b45ccfe611923676738b2277a3083f7f1ace02f25", size = 20067, upload-time = "2026-05-12T13:01:20.64Z" },
+    { url = "https://files.pythonhosted.org/packages/c6/20/b75d1c5082b6edf49960c76566aac08c338b96a0f892d16d40793d91f269/sam2_onnx-0.3.10-py3-none-any.whl", hash = "sha256:4f51db721f3d3d42a55b1e7450191139a91e6d28485586c35e370f6865a31abe", size = 20077, upload-time = "2026-05-26T19:28:35.174Z" },
 ]
 
 [[package]]
 name = "samgis-core"
-version = "4.1.11"
+version = "4.1.12"
 source = { editable = "." }
 dependencies = [
     { name = "numpy" },
@@ -1610,7 +1610,7 @@ requires-dist = [
     { name = "numpy", specifier = ">=1.26,<3" },
     { name = "pillow", specifier = ">=12.1.1,<13.0.0" },
     { name = "python-dotenv", specifier = ">=1.0.1,<2.0.0" },
-    { name = "sam2-onnx", specifier = "==0.3.9" },
+    { name = "sam2-onnx", specifier = "==0.3.10" },
     { name = "structlog", specifier = ">=25.2.0,<26.0.0" },
 ]
 
