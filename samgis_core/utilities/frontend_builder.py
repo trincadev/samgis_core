@@ -1,5 +1,5 @@
 import os
-import subprocess
+import subprocess  # nosec: B404
 from pathlib import Path
 from typing import Mapping
 
@@ -75,7 +75,7 @@ def run_command(
 
     """
     try:
-        output_content_home = subprocess.run(
+        output_content_home = subprocess.run(  # nosec: B603
             commands_list,
             capture_output=capture_output,
             text=text,
