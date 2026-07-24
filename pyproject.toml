@@ -1,7 +1,7 @@
 [project]
 name = "samgis_core"
 version = "4.1.13"
-description = "SamGIS CORE"
+description = "SamGIS CORE (archived, unmaintained) - ML inference core for SAM 2 via ONNX Runtime"
 authors = [{name = "alessandro trinca tornidor", email = "alessandro@trinca.tornidor.com"}]
 license = "MIT"
 license-files = ["LICENSE"]
@@ -12,7 +12,7 @@ dependencies = [
     "pillow>=12.1.1,<13.0.0",
     "python-dotenv>=1.0.1,<2.0.0",
     "structlog>=25.2.0,<26.0.0",
-    "sam2-onnx==0.3.11",
+    "sam2-onnx==0.3.12",
 ]
 
 [project.urls]
