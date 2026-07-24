@@ -1,6 +1,6 @@
 [project]
 name = "samgis_core"
-version = "4.1.13"
+version = "4.1.14"
 description = "SamGIS CORE (archived, unmaintained) - ML inference core for SAM 2 via ONNX Runtime"
 authors = [{name = "alessandro trinca tornidor", email = "alessandro@trinca.tornidor.com"}]
 license = "MIT"
